@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AvasPocket — Mon compagnon</title>
+</head>
+<body>
+
+  <!-- En-tête : joueur + navigation -->
+  <header>
+    <h1>AvasPocket</h1>
+    <p>Joueur : <span id="playerName">Yasmina</span></p>
+    <p>Pièces : <span id="coins">0</span></p>
+
+    <nav>
+      <a href="index.html">Mon compagnon</a>
+      <a href="boutique.html">Boutique</a>
+      <a href="inventaire.html">Inventaire</a>
+      <a href="profil.html">Profil</a>
+      <a href="/deconnexion">Déconnexion</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- Le compagnon -->
+    <section id="pet">
+      <h2 id="petName">Ava</h2>
+      <img id="petImage" src="images/pet-content.png" alt="Ton compagnon">
+      <p>Humeur : <span id="petMood">Content</span></p>
+      <p>Niveau : <span id="petLevel">1</span></p>
+      <p>Âge : <span id="petAge">0</span> jour(s)</p>
+    </section>
+
+    <!-- Les besoins du compagnon -->
+    <section id="stats">
+      <h2>Besoins</h2>
+
+      <div>
+        <label for="hunger">Faim</label>
+        <progress id="hunger" value="80" max="100">80 %</progress>
+      </div>
+
+      <div>
+        <label for="happiness">Bonheur</label>
+        <progress id="happiness" value="70" max="100">70 %</progress>
+      </div>
+
+      <div>
+        <label for="energy">Énergie</label>
+        <progress id="energy" value="60" max="100">60 %</progress>
+      </div>
+
+      <div>
+        <label for="hygiene">Propreté</label>
+        <progress id="hygiene" value="90" max="100">90 %</progress>
+      </div>
+    </section>
+
+    <!-- Les actions -->
+    <section id="actions">
+      <h2>Actions</h2>
+      <button type="button" id="btnFeed">Nourrir</button>
+      <button type="button" id="btnPlay">Jouer</button>
+      <button type="button" id="btnSleep">Dormir</button>
+      <button type="button" id="btnWash">Laver</button>
+    </section>
+
+    <!-- Messages du jeu -->
+    <section id="log">
+      <h2>Journal</h2>
+      <ul id="messages">
+        <li>Ava est content de te voir !</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>AvasPocket — Projet final</p>
+  </footer>
+
+</body>
+</html>

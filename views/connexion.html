@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AvasPocket - Connexion</title>
+</head>
+<body>
+  <main>
+    <h1>AvasPocket</h1>
+    <p>Ton compagnon t'attend !</p>
+
+    <form action="connexion.php" method="POST">
+      <div>
+        <label for="username">Nom d'utilisateur</label>
+        <input type="text" id="username" name="username" autocomplete="username" required>
+      </div>
+
+      <div>
+        <label for="password">Mot de passe</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+      </div>
+
+      <div>
+        <input type="checkbox" id="remember" name="remember">
+        <label for="remember">Se souvenir de moi</label>
+      </div>
+
+      <button type="submit">Se connecter</button>
+    </form>
+
+    <p><a href="mot-de-passe-oublie.html">Mot de passe oublié ?</a></p>
+    <p>Pas encore de compte ? <a href="inscription.html">Créer un compte</a></p>
+  </main>
+</body>
+</html>
