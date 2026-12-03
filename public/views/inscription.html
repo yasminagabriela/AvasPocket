@@ -11,24 +11,27 @@
     <p>Crée ton compte et adopte ton compagnon !</p>
 
     <form action="/inscription" method="POST">
+      <!-- Rempli par le JavaScript : le fuseau horaire du navigateur, pour le jour et la nuit du jeu -->
+      <input type="hidden" id="timezone" name="timezone">
+
       <div>
         <label for="username">Nom d'utilisateur</label>
-        <input type="text" id="username" name="username" autocomplete="username" minlength="3" maxlength="20" required>
+        <input type="text" id="username" name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" title="Lettres, chiffres ou _" required>
       </div>
 
       <div>
         <label for="email">Courriel</label>
-        <input type="email" id="email" name="email" autocomplete="email" required>
+        <input type="email" id="email" name="email" autocomplete="email" maxlength="255" required>
       </div>
 
       <div>
         <label for="password">Mot de passe</label>
-        <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
+        <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required>
       </div>
 
       <div>
         <label for="confirmPassword">Confirmer le mot de passe</label>
-        <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" minlength="8" required>
+        <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" minlength="8" maxlength="72" required>
       </div>
 
       <div>
@@ -41,5 +44,17 @@
 
     <p>Déjà un compte ? <a href="connexion.html">Se connecter</a></p>
   </main>
+<script>
+    // Affiche le message d'erreur envoyé par le serveur dans l'URL (?erreur=...).
+    // textContent (et pas innerHTML) : le texte est affiché tel quel, jamais exécuté comme du HTML.
+    const erreur = new URLSearchParams(location.search).get("erreur");
+    if (erreur) {
+      const p = document.getElementById("erreur");
+      p.textContent = erreur;
+      p.hidden = false;
+    }
+
+    document.getElementById("timezone").value = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  </script>
 </body>
 </html>
