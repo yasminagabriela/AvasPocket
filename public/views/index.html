@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AvasPocket — Accueil</title>
+</head>
+<body>
+  <main>
+    <h1>AvasPocket</h1>
+    <p>Bonjour <strong id="username">…</strong> !</p>
+    <p>Pièces : <strong id="coins">…</strong></p>
+
+    <p><a href="/game/">Jouer</a></p>
+
+    <form action="/deconnexion" method="POST">
+      <button type="submit">Se déconnecter</button>
+    </form>
+  </main>
+
+  <script>
+    // Demande au serveur les infos du joueur connecté (le cookie de session est envoyé automatiquement).
+    fetch("/api/joueur")
+      .then((reponse) => {
+        if (!reponse.ok) {
+          location.href = "/connexion.html"; // session expirée
+          return;
+        }
+        return reponse.json();
+      })
+      .then((joueur) => {
+        if (!joueur) return;
+        document.getElementById("username").textContent = joueur.username;
+        document.getElementById("coins").textContent = joueur.coins;
+      });
+  </script>
+</body>
+</html>
