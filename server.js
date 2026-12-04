@@ -13,6 +13,7 @@ const PORT = process.env.PORT || 3000;
 const VIEWS = path.join(__dirname, "public", "views");
 
 app.use(express.urlencoded({ extended: false })); // lit les formulaires HTML
+app.use(express.json()); // lit le JSON envoyé par le jeu Godot (req.body)
 
 // Sessions : le navigateur garde seulement un identifiant dans le cookie « avaspocket.sid »,
 // les données (userId...) restent sur le serveur.
@@ -33,6 +34,7 @@ app.use(
 app.use(require("./API/inscription"));
 app.use(require("./API/connexion"));
 app.use(require("./API/joueur"));
+app.use(require("./API/oiseau"));
 
 // Pages protégées : déclarées AVANT express.static, sinon le fichier serait servi sans vérification.
 app.get(["/", "/index.html"], requireLogin, (req, res) => {
