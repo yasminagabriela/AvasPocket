@@ -10,7 +10,7 @@
     <h1>AvasPocket</h1>
     <p>Ton compagnon t'attend !</p>
 
-    <form action="/connexion" method="POST">
+    <form action="connexion.php" method="POST">
       <div>
         <label for="username">Nom d'utilisateur</label>
         <input type="text" id="username" name="username" autocomplete="username" required>
@@ -32,15 +32,5 @@
     <p><a href="mot-de-passe-oublie.html">Mot de passe oublié ?</a></p>
     <p>Pas encore de compte ? <a href="inscription.html">Créer un compte</a></p>
   </main>
-<script>
-    // Affiche le message d'erreur envoyé par le serveur dans l'URL (?erreur=...).
-    // textContent (et pas innerHTML) : le texte est affiché tel quel, jamais exécuté comme du HTML.
-    const erreur = new URLSearchParams(location.search).get("erreur");
-    if (erreur) {
-      const p = document.getElementById("erreur");
-      p.textContent = erreur;
-      p.hidden = false;
-    }
-  </script>
 </body>
 </html>
