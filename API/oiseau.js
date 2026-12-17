@@ -56,7 +56,7 @@ async function lireOiseauActif(userId) {
     sante: o.health_status,
     age_jours: Math.floor(o.minutes_de_vie / (60 * 24)),
 };
-
+}
 
 
 
@@ -198,4 +198,3 @@ router.post("/api/oiseau", requireLogin, async (req, res) => {
 
 module.exports = router;
 
-}
