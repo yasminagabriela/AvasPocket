@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1796343883|31071007467';
+const CACHE_VERSION = '1797538807|97620445232';
 /** @type {string} */
 const CACHE_PREFIX = 'AvasPocket-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
