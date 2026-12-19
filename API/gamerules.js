@@ -11,6 +11,8 @@ const MINUTES_PAR_POINT = 240;   // une stat perd 1 point toutes les 4 h de jeu 
 const FACTEUR_NUIT = 0.5;        // la nuit, les stats baissent deux fois moins vite
 const NUIT_DEBUT = 21;           // 21 h
 const NUIT_FIN = 7;              // 7 h
+// NUIT=off dans le .env : jamais de nuit (pratique pour tester le soir)
+const NUIT_ACTIVE = process.env.NUIT !== "off";
 
 const AFFECTION_GAIN_MINUTES = 24 * 60;   // +1 affection par jour de jeu bien soigné
 const AFFECTION_PERTE_MINUTES = 12 * 60;  // -1 affection par 12 h de jeu négligé
@@ -48,6 +50,7 @@ function heureLocale(date, fuseau) {
 }
 
 function estNuit(date, fuseau) {
+  if (!NUIT_ACTIVE) return false;
   const heure = heureLocale(date, fuseau);
   return heure >= NUIT_DEBUT || heure < NUIT_FIN;
 }
