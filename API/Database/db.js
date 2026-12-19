@@ -10,6 +10,7 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || "avaspocket",
   waitForConnections: true,
   connectionLimit: 10,
+  decimalNumbers: true,
 });
 
 module.exports = pool;
