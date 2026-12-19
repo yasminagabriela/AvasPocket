@@ -14,7 +14,7 @@ const { mettreAJour, infos, appliquerAction, ACTIONS } = require("./gamerules");
 
 const router = express.Router();
 
-const GENRES = ["male", "female", "unknown"];
+
 const NOM_VALIDE = /^[\p{L}\p{N} '-]{2,20}$/u;
 
 
@@ -176,15 +176,19 @@ router.get("/api/oiseau", requireLogin, async (req, res) => {
 
 
 
+
+
+
+
 // --------------- POST/api/oiseau --------------------
 
 
 
-// POST /api/oiseau   corps JSON : { "nom": "Kiwi", "genre": "female", "variation_id": 4 }
+// POST /api/oiseau   corps JSON : { "nom": "Kiwi", "variation_id": 4 }
+// Le genre commence toujours à « unknown » : on le découvre plus tard, comme avec un vrai oiseau.
 router.post("/api/oiseau", requireLogin, async (req, res) => {
   const userId = req.session.userId;
   const nom = String(req.body.nom || "").trim();
-  const genre = String(req.body.genre || "");
   const variationId = Number(req.body.variation_id);
 
   // 1. Vérifications simples (avant de toucher à la base)
@@ -192,9 +196,6 @@ router.post("/api/oiseau", requireLogin, async (req, res) => {
     return res.status(400).json({
       erreur: "Le nom doit avoir de 2 à 20 caractères (lettres, chiffres, espaces, - ou ').",
     });
-  }
-  if (!GENRES.includes(genre)) {
-    return res.status(400).json({ erreur: "Le genre doit être male, female ou unknown." });
   }
   if (!Number.isInteger(variationId) || variationId <= 0) {
     return res.status(400).json({ erreur: "Variation invalide." });
@@ -204,19 +205,6 @@ router.post("/api/oiseau", requireLogin, async (req, res) => {
   //    et rien n'est enregistré tant qu'on n'a pas fait COMMIT.
   const conn = await pool.getConnection();
   try {
-        // Trousse de départ : une balançoire (gardée pour toujours) et 3 mélanges de graines.
-    // INSERT IGNORE : si le joueur a déjà la balançoire (2e oiseau), on ne fait rien.
-    await conn.query(
-      "INSERT IGNORE INTO user_toys (user_id, toy_id) SELECT ?, id FROM toys WHERE name = 'Swing'",
-      [userId]
-    );
-    await conn.query(
-      `INSERT INTO user_food_inventory (user_id, food_id, quantity)
-       SELECT ?, id, 3 FROM foods WHERE name = 'Seed mix'
-       ON DUPLICATE KEY UPDATE quantity = quantity + 3`,
-      [userId]
-    );
-
     await conn.beginTransaction();
 
     // Verrouille la ligne du joueur : si deux requêtes arrivent en même temps
@@ -247,10 +235,25 @@ router.post("/api/oiseau", requireLogin, async (req, res) => {
       return res.status(400).json({ erreur: "Cette variation n'est pas disponible." });
     }
 
-    // Les stats et created_at prennent les valeurs par défaut de la table
+    // Le genre, les stats et created_at prennent les valeurs par défaut de la table
+    // (gender = 'unknown', stats à 5, affection à 0)
     await conn.query(
-      "INSERT INTO birds (user_id, name, gender, species_id, variation_id) VALUES (?, ?, ?, ?, ?)",
-      [userId, nom, genre, variations[0].species_id, variationId]
+      "INSERT INTO birds (user_id, name, species_id, variation_id) VALUES (?, ?, ?, ?)",
+      [userId, nom, variations[0].species_id, variationId]
+    );
+
+    // Trousse de départ : une balançoire (gardée pour toujours) et 3 mélanges de graines.
+    // Ici, APRÈS la création de l'oiseau : seulement si l'adoption réussit.
+    // INSERT IGNORE : si le joueur a déjà la balançoire (2e oiseau), on ne fait rien.
+    await conn.query(
+      "INSERT IGNORE INTO user_toys (user_id, toy_id) SELECT ?, id FROM toys WHERE name = 'Swing'",
+      [userId]
+    );
+    await conn.query(
+      `INSERT INTO user_food_inventory (user_id, food_id, quantity)
+       SELECT ?, id, 3 FROM foods WHERE name = 'Seed mix'
+       ON DUPLICATE KEY UPDATE quantity = quantity + 3`,
+      [userId]
     );
 
     await conn.commit();
@@ -265,6 +268,11 @@ router.post("/api/oiseau", requireLogin, async (req, res) => {
   // 201 = « créé »
   res.status(201).json({ oiseau: await lireOiseauActif(userId) });
 });
+
+
+
+
+
 
 
 // ---------- GET /api/inventaire ----------
