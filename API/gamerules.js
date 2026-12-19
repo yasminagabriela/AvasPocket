@@ -170,4 +170,84 @@ function infos(oiseau, maintenant, fuseau) {
   };
 }
 
-module.exports = { mettreAJour, infos, estNuit };
+// ---------- 3. Les actions du joueur ----------
+
+// Ce que chaque action simple fait gagner
+const ACTIONS_SIMPLES = {
+  boire: { stat: "thirst", gain: 2 },
+  bain: { stat: "tidiness", gain: 2 },
+  caresser: { stat: "happiness", gain: 1 },
+};
+const GAIN_JOUET = 1;
+const GAIN_JOUET_FAVORI = 2;
+const BONUS_NOURRITURE_FAVORITE = 1;  // la nourriture préférée rend aussi heureux
+
+// L'oiseau a le droit de refuser : on renvoie un refus avec un message,
+// et rien ne change (la nourriture n'est pas utilisée).
+function refus(oiseau, message, extra = {}) {
+  return { accepte: false, message, stats: oiseau.stats, consomme: false, ...extra };
+}
+
+// oiseau : { nom, stats, sante, dort } (déjà à jour)
+// action : { type, nourriture: { hunger_gain, suitability } ou null,
+//                  jouet: { is_favorite } ou null }
+// Retourne { accepte, message, stats, consomme, morsure? }
+function appliquerAction(oiseau, action) {
+  const nom = oiseau.nom;
+  const stats = { ...oiseau.stats };
+
+  if (oiseau.dort) {
+    return refus(oiseau, `${nom} dort. Reviens demain matin !`);
+  }
+
+  // Malade : pas de jeu, et on ne touche pas à un oiseau qui a mal
+  if (oiseau.sante !== "healthy") {
+    if (action.type === "jouer") {
+      return refus(oiseau, `${nom} n'a pas la force de jouer.`);
+    }
+    if (action.type === "caresser") {
+      return refus(oiseau, `Aïe ! ${nom} t'a mordu. ${nom} ne se sent pas bien…`, { morsure: true });
+    }
+  }
+
+  if (action.type === "manger") {
+    if (action.nourriture.suitability === "bad") {
+      return refus(oiseau, `${nom} refuse de manger ça : ce n'est pas bon pour sa santé.`);
+    }
+    if (stats.hunger >= 5) {
+      return refus(oiseau, `${nom} n'a plus faim.`);
+    }
+    stats.hunger = borner(stats.hunger + action.nourriture.hunger_gain);
+    let message = `${nom} a bien mangé.`;
+    if (action.nourriture.suitability === "favorite") {
+      stats.happiness = borner(stats.happiness + BONUS_NOURRITURE_FAVORITE);
+      message = `${nom} adore ça !`;
+    }
+    return { accepte: true, message, stats, consomme: true };
+  }
+
+  if (action.type === "jouer") {
+    if (stats.happiness >= 5) {
+      return refus(oiseau, `${nom} n'a pas envie de jouer pour l'instant.`);
+    }
+    const gain = action.jouet.is_favorite ? GAIN_JOUET_FAVORI : GAIN_JOUET;
+    stats.happiness = borner(stats.happiness + gain);
+    const message = action.jouet.is_favorite ? `${nom} adore ce jouet !` : `${nom} s'amuse.`;
+    return { accepte: true, message, stats, consomme: false };
+  }
+
+  // Boire, bain, caresser
+  const regle = ACTIONS_SIMPLES[action.type];
+  if (stats[regle.stat] >= 5) {
+    return refus(oiseau, `${nom} n'en a pas besoin pour l'instant.`);
+  }
+  stats[regle.stat] = borner(stats[regle.stat] + regle.gain);
+  const messages = {
+    boire: `${nom} a bu de l'eau fraîche.`,
+    bain: `${nom} est propre comme un sou neuf !`,
+    caresser: `${nom} ferme les yeux de bonheur.`,
+  };
+  return { accepte: true, message: messages[action.type], stats, consomme: false };
+}
+
+module.exports = { mettreAJour, infos, estNuit, appliquerAction, ACTIONS: ["boire", "bain", "caresser", "manger", "jouer"] };
