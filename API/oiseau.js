@@ -22,41 +22,96 @@ const NOM_VALIDE = /^[\p{L}\p{N} '-]{2,20}$/u;
 
 // ------- lit le oiseau actif d'un joueur et le met en forme ------
 
-// null si aucun oiseau
+// Lit l'oiseau actif d'un joueur, le met à jour avec le temps écoulé,
+// enregistre ses nouvelles stats et le met en forme pour le jeu.
+// Retourne null si le joueur n'a pas d'oiseau actif.
 async function lireOiseauActif(userId) {
-    const [lignes] = await pool.query(
+  const [lignes] = await pool.query(
     `SELECT b.id, b.name, b.gender, b.health_status,
             b.hunger, b.thirst, b.affection, b.happiness, b.tidiness,
+            b.created_at, b.stats_updated_at, b.neglected_since, b.sick_since, b.recovery_ends_at,
             s.id AS espece_id, s.name AS espece,
             v.id AS variation_id, v.name AS variation,
-            TIMESTAMPDIFF(MINUTE, b.created_at, NOW()) AS minutes_de_vie
+            s.hunger_need * v.hunger_need       AS besoin_hunger,
+            s.thirst_need * v.thirst_need       AS besoin_thirst,
+            s.happiness_need * v.happiness_need AS besoin_happiness,
+            s.tidiness_need * v.tidiness_need   AS besoin_tidiness,
+            s.affection_need * v.affection_need AS besoin_affection,
+            u.timezone
      FROM birds b
      JOIN species s            ON s.id = b.species_id
      JOIN species_variations v ON v.id = b.variation_id
+     JOIN users u              ON u.id = b.user_id
      WHERE b.user_id = ? AND b.status = 'active'
      LIMIT 1`,
-    [userId]);
+    [userId]
+  );
+  if (lignes.length === 0) return null;
 
-    if (lignes.length === 0) return null;
+  const ligne = lignes[0];
+  const maintenant = new Date();
 
-
-    const o = lignes[0];
-    return {
-    id: o.id,
-    nom: o.name,
-    genre: o.gender,
-    espece: { id: o.espece_id, nom: o.espece },
-    variation: { id: o.variation_id, nom: o.variation },
-    stats: {
-      hunger: o.hunger,
-      thirst: o.thirst,
-      affection: o.affection,
-      happiness: o.happiness,
-      tidiness: o.tidiness,
+  // 1. Applique les règles du jeu (le temps qui passe)
+  const oiseau = mettreAJour(
+    {
+      stats: {
+        hunger: ligne.hunger,
+        thirst: ligne.thirst,
+        affection: ligne.affection,
+        happiness: ligne.happiness,
+        tidiness: ligne.tidiness,
+      },
+      besoins: {
+        hunger: ligne.besoin_hunger,
+        thirst: ligne.besoin_thirst,
+        happiness: ligne.besoin_happiness,
+        tidiness: ligne.besoin_tidiness,
+        affection: ligne.besoin_affection,
+      },
+      sante: ligne.health_status,
+      created_at: ligne.created_at,
+      stats_updated_at: ligne.stats_updated_at,
+      neglected_since: ligne.neglected_since,
+      sick_since: ligne.sick_since,
+      recovery_ends_at: ligne.recovery_ends_at,
     },
-    sante: o.health_status,
-    age_jours: Math.floor(o.minutes_de_vie / (60 * 24)),
-};
+    maintenant,
+    ligne.timezone
+  );
+
+  // 2. Enregistre le nouvel état (la prochaine fois, on repartira d'ici)
+  await pool.query(
+    `UPDATE birds
+     SET hunger = ?, thirst = ?, affection = ?, happiness = ?, tidiness = ?,
+         health_status = ?, stats_updated_at = ?,
+         neglected_since = ?, sick_since = ?, recovery_ends_at = ?
+     WHERE id = ?`,
+    [
+      oiseau.stats.hunger, oiseau.stats.thirst, oiseau.stats.affection,
+      oiseau.stats.happiness, oiseau.stats.tidiness,
+      oiseau.sante, oiseau.stats_updated_at,
+      oiseau.neglected_since, oiseau.sick_since, oiseau.recovery_ends_at,
+      ligne.id,
+    ]
+  );
+
+  // 3. Ce qui se calcule sans être enregistré : âge, étape, humeur, sommeil
+  const calcule = infos({ ...oiseau, created_at: ligne.created_at }, maintenant, ligne.timezone);
+
+  return {
+    id: ligne.id,
+    nom: ligne.name,
+    genre: ligne.gender,
+    espece: { id: ligne.espece_id, nom: ligne.espece },
+    variation: { id: ligne.variation_id, nom: ligne.variation },
+    stats: oiseau.stats,
+    sante: oiseau.sante,
+    age_jours: calcule.age_jours,
+    age_max: calcule.age_max,
+    etape: calcule.etape,
+    humeur: calcule.humeur,
+    dort: calcule.dort,
+  };
 }
 
 
