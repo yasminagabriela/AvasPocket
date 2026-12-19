@@ -8,6 +8,7 @@
 const express = require("express");
 const pool = require("./Database/db");
 const { requireLogin } = require("./session");
+const { mettreAJour, infos } = require("./gamerules");
 
 
 const router = express.Router();
