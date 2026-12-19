@@ -32,3 +32,37 @@ test("négligé trop longtemps : l'oiseau tombe malade", () => {
   const o = mettreAJour(nouvelOiseau("2026-12-18T08:00:00Z"), new Date("2026-12-20T08:00:00Z"), FUSEAU);
   assert.strictEqual(o.sante, "sick");
 });
+
+
+
+
+// ---------- Actions ----------
+const { appliquerAction } = require("./gamerules");
+
+function oiseauDeJour(stats = {}) {
+  return {
+    nom: "Kiwi",
+    stats: { hunger: 2, thirst: 2, affection: 1, happiness: 2, tidiness: 2, ...stats },
+    sante: "healthy",
+    dort: false,
+  };
+}
+
+test("mauvaise nourriture : refusée, pas utilisée", () => {
+  const r = appliquerAction(oiseauDeJour(), { type: "manger", nourriture: { hunger_gain: 2, suitability: "bad" } });
+  assert.strictEqual(r.accepte, false);
+  assert.strictEqual(r.consomme, false);
+});
+
+test("nourriture préférée : nourrit ET rend heureux", () => {
+  const r = appliquerAction(oiseauDeJour(), { type: "manger", nourriture: { hunger_gain: 1, suitability: "favorite" } });
+  assert.strictEqual(r.stats.hunger, 3);
+  assert.strictEqual(r.stats.happiness, 3);
+});
+
+test("malade : une morsure si on le caresse", () => {
+  const oiseau = oiseauDeJour();
+  oiseau.sante = "sick";
+  const r = appliquerAction(oiseau, { type: "caresser" });
+  assert.strictEqual(r.morsure, true);
+});

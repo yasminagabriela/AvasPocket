@@ -5,10 +5,11 @@
 // GET /api/oiseau 
 // POST /api/oiseau
 
+
 const express = require("express");
 const pool = require("./Database/db");
 const { requireLogin } = require("./session");
-const { mettreAJour, infos } = require("./gamerules");
+const { mettreAJour, infos, appliquerAction, ACTIONS } = require("./gamerules");
 
 
 const router = express.Router();
@@ -25,8 +26,8 @@ const NOM_VALIDE = /^[\p{L}\p{N} '-]{2,20}$/u;
 // Lit l'oiseau actif d'un joueur, le met à jour avec le temps écoulé,
 // enregistre ses nouvelles stats et le met en forme pour le jeu.
 // Retourne null si le joueur n'a pas d'oiseau actif.
-async function lireOiseauActif(userId) {
-  const [lignes] = await pool.query(
+async function lireOiseauActif(userId, db = pool) {
+  const [lignes] = await db.query(
     `SELECT b.id, b.name, b.gender, b.health_status,
             b.hunger, b.thirst, b.affection, b.happiness, b.tidiness,
             b.created_at, b.stats_updated_at, b.neglected_since, b.sick_since, b.recovery_ends_at,
@@ -80,7 +81,7 @@ async function lireOiseauActif(userId) {
   );
 
   // 2. Enregistre le nouvel état (la prochaine fois, on repartira d'ici)
-  await pool.query(
+  await db.query(
     `UPDATE birds
      SET hunger = ?, thirst = ?, affection = ?, happiness = ?, tidiness = ?,
          health_status = ?, stats_updated_at = ?,
@@ -203,6 +204,19 @@ router.post("/api/oiseau", requireLogin, async (req, res) => {
   //    et rien n'est enregistré tant qu'on n'a pas fait COMMIT.
   const conn = await pool.getConnection();
   try {
+        // Trousse de départ : une balançoire (gardée pour toujours) et 3 mélanges de graines.
+    // INSERT IGNORE : si le joueur a déjà la balançoire (2e oiseau), on ne fait rien.
+    await conn.query(
+      "INSERT IGNORE INTO user_toys (user_id, toy_id) SELECT ?, id FROM toys WHERE name = 'Swing'",
+      [userId]
+    );
+    await conn.query(
+      `INSERT INTO user_food_inventory (user_id, food_id, quantity)
+       SELECT ?, id, 3 FROM foods WHERE name = 'Seed mix'
+       ON DUPLICATE KEY UPDATE quantity = quantity + 3`,
+      [userId]
+    );
+
     await conn.beginTransaction();
 
     // Verrouille la ligne du joueur : si deux requêtes arrivent en même temps
@@ -251,6 +265,12 @@ router.post("/api/oiseau", requireLogin, async (req, res) => {
   // 201 = « créé »
   res.status(201).json({ oiseau: await lireOiseauActif(userId) });
 });
+
+
+
+
+
+
 
 module.exports = router;
 
