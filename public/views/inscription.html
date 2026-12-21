@@ -4,17 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AvasPocket — Inscription</title>
+  <link rel="stylesheet" href="/CSS/style.css">
+
   <link rel="icon" type="image/png" href="/images/logo.png">
   <link rel="stylesheet" href="/CSS/layout.css">
   <script src="/JS/layout.js" defer></script>
 </head>
-<body>
+<body class="page-inscription">
   <div data-include="header"></div>
 
   <main>
-    <h1>AvasPocket</h1>
-    <p>Crée ton compte et adopte ton compagnon !</p>
+    <section class="intro">
+      <h1>AvasPocket</h1>
+      <h3>Crée ton compte et adopte ton compagnon !</h3>
+    </section>
 
+    <section class="inscription">
     <p id="erreur" role="alert" hidden></p>
 
     <form action="/inscription" method="POST">
@@ -50,6 +55,7 @@
     </form>
 
     <p>Déjà un compte ? <a href="connexion.html">Se connecter</a></p>
+    </section>
   </main>
 
   <div data-include="footer"></div>

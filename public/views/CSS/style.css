@@ -29,6 +29,11 @@ body {
   background-attachment: fixed;  /* image stays put when you scroll */
 }
 
+/*------- background de inscription.html ----------*/
+.page-inscription {
+  background-image: url("../images/bird_background_v2.1.png");
+}
+
 /* les champs et boutons n'héritent pas de la police par défaut */
 input,
 button {
@@ -56,6 +61,17 @@ main {
 }
 
 
+/* inscription.html : carte à gauche (toujours centrée verticalement) */
+.page-inscription main {
+  margin-left: max(16px, 6vw);   /* au moins 16px du bord, plus sur grand écran */
+  margin-right: auto;
+}
+
+
+
+
+
+
 /*------- intro ----------*/
 .intro {
   text-align: center;
@@ -63,6 +79,11 @@ main {
   margin-bottom: 20px;
   border-bottom: 3px dashed var(--jaune);
 }
+
+
+
+
+
 
 /*------- titre principal ----------*/
 .intro h1 {
@@ -89,12 +110,15 @@ main {
 }
 
 
-/*------- formulaire de connexion ----------*/
-.connexion form > div {
+
+
+
+/*------- formulaires de connexion et d'inscription ----------*/
+:is(.connexion, .inscription) form > div {
   margin-bottom: 16px;
 }
 
-.connexion label {
+:is(.connexion, .inscription) label {
   display: block;
   margin-bottom: 6px;
   font-weight: 700;
@@ -102,8 +126,9 @@ main {
   color: var(--bleu-fonce);
 }
 
-.connexion input[type="text"],
-.connexion input[type="password"] {
+:is(.connexion, .inscription) input[type="text"],
+:is(.connexion, .inscription) input[type="email"],
+:is(.connexion, .inscription) input[type="password"] {
   box-sizing: border-box;
   width: 100%;
   padding: 11px 16px;
@@ -116,21 +141,22 @@ main {
   transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
 }
 
-.connexion input[type="text"]:focus,
-.connexion input[type="password"]:focus {
+:is(.connexion, .inscription) input[type="text"]:focus,
+:is(.connexion, .inscription) input[type="email"]:focus,
+:is(.connexion, .inscription) input[type="password"]:focus {
   background-color: var(--blanc);
   border-color: var(--rose);
   box-shadow: 0 0 0 4px var(--rose-pale);
 }
 
 /* « Se souvenir de moi » : case et texte sur la même ligne */
-.connexion form > div:has(input[type="checkbox"]) {
+:is(.connexion, .inscription) form > div:has(input[type="checkbox"]) {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.connexion input[type="checkbox"] {
+:is(.connexion, .inscription) input[type="checkbox"] {
   width: 18px;
   height: 18px;
   margin: 0;
@@ -138,7 +164,7 @@ main {
   cursor: pointer;
 }
 
-.connexion input[type="checkbox"] + label {
+:is(.connexion, .inscription) input[type="checkbox"] + label {
   display: inline;
   margin: 0;
   font-weight: 500;
@@ -146,7 +172,7 @@ main {
 }
 
 /* bouton « Se connecter » */
-.connexion button[type="submit"] {
+:is(.connexion, .inscription) button[type="submit"] {
   width: 100%;
   padding: 13px;
   font-size: 1.05rem;
@@ -161,41 +187,49 @@ main {
   transition: transform 0.1s, box-shadow 0.1s, background-color 0.2s;
 }
 
-.connexion button[type="submit"]:hover {
+:is(.connexion, .inscription) button[type="submit"]:hover {
   background-color: #FF1A8C;
   transform: translateY(-2px);
   box-shadow: 0 7px 0 var(--rose-fonce);
 }
 
-.connexion button[type="submit"]:active {
+:is(.connexion, .inscription) button[type="submit"]:active {
   transform: translateY(4px);
   box-shadow: 0 1px 0 var(--rose-fonce);
 }
 
-.connexion button[type="submit"]:focus-visible {
+:is(.connexion, .inscription) button[type="submit"]:focus-visible {
   outline: 3px solid var(--jaune);
   outline-offset: 3px;
 }
 
 
+
+
+
+
 /*------- liens sous le formulaire ----------*/
-.connexion > p {
+:is(.connexion, .inscription) > p {
   margin: 12px 0 0;
   text-align: center;
   font-size: 0.9rem;
 }
 
-.connexion a {
+:is(.connexion, .inscription) a {
   color: var(--bleu);
   font-weight: 700;
   text-decoration: none;
 }
 
-.connexion a:hover,
-.connexion a:focus-visible {
+:is(.connexion, .inscription) a:hover,
+:is(.connexion, .inscription) a:focus-visible {
   color: var(--rose);
   text-decoration: underline;
 }
+
+
+
+
 
 
 /*------- message d'erreur ----------*/
@@ -210,6 +244,9 @@ main {
   border-left: 5px solid var(--rose);
   border-radius: 12px;
 }
+
+
+
 
 
 /* La carte se centre avec ses marges « auto » : le footer ne doit pas
