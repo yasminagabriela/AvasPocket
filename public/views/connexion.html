@@ -4,12 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AvasPocket - Connexion</title>
+
+  <link rel="stylesheet" href="/CSS/style.css">
+
 </head>
 <body>
   <main>
-    <h1>AvasPocket</h1>
-    <p>Ton compagnon t'attend !</p>
+    <section class="intro">
+      <h1>AvasPocket</h1>
+      <h3>Ton compagnon t'attend !</h3>
+      <p>
+        AvasPocket est un jeu pour prendre soin de ton oiseau en temps réel, élever votre propre oisillon jusqu'à l'âge adulte. <br>
+        Découvrez chaque espèce de perroquet avec leurs variances.
+      </p>
+    </section>
+    
 
+
+    <section class="connexion">
     <p id="erreur" role="alert" hidden></p>
 
     <form action="/connexion" method="POST">
@@ -33,6 +45,8 @@
 
     <p><a href="mot-de-passe-oublie.html">Mot de passe oublié ?</a></p>
     <p>Pas encore de compte ? <a href="inscription.html">Créer un compte</a></p>
+    </section>
+
   </main>
 
   <script>
