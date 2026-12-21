@@ -5,6 +5,14 @@
 
   <!-- .connecte-seulement : retiré par layout.js sur les pages où le joueur n'est pas connecté -->
   <nav class="site-nav connecte-seulement">
+    <!-- rempli par layout.js avec /api/joueur ; caché tant que les infos ne sont pas arrivées -->
+    <p class="site-joueur" hidden>
+      Bonjour <strong class="site-joueur-nom"></strong>
+      <span class="site-joueur-separateur" aria-hidden="true">·</span>
+      <img src="/images/coin_item.png" alt="Pièces :" class="site-piece">
+      <strong class="site-joueur-pieces"></strong>
+    </p>
+
     <a href="/game/" class="site-jouer">Jouer</a>
 
     <!-- POST (comme la route /deconnexion du serveur), présenté comme un simple texte -->

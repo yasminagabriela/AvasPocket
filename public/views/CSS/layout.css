@@ -44,6 +44,30 @@ body {
   text-decoration: underline;
 }
 
+/*------- nom du joueur + pièces ----------*/
+/* :not([hidden]) : sinon « display: flex » empêcherait l'attribut hidden de cacher la zone */
+.site-joueur:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #17426E;
+}
+
+.site-joueur-separateur {
+  color: #FFD23F;
+  font-weight: 800;
+}
+
+.site-piece {
+  height: 22px;
+  width: auto;
+}
+
+.site-joueur-pieces {
+  color: #2B8FE0;
+}
+
 /*------- option « Se déconnecter » (bouton qui ressemble à du texte) ----------*/
 .site-logout {
   margin: 0;
