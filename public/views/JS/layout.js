@@ -15,6 +15,8 @@ document.querySelectorAll("[data-include]").forEach(async (zone) => {
 
     if (!estConnecte) {
       document.querySelectorAll(".connecte-seulement").forEach((el) => el.remove());
+      // connexion / inscription : header réduit au logo dans le coin (voir .site-header--logo)
+      document.querySelector(".site-header")?.classList.add("site-header--logo");
     } else if (nom === "header") {
       afficherJoueur();
     }

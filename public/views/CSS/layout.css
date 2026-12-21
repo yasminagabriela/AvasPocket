@@ -6,24 +6,44 @@ body {
   flex-direction: column;
 }
 
+
+
+
 /*------- header flottant ----------*/
 .site-header {
   position: sticky;              /* reste visible en haut quand on fait défiler */
-  top: 12px;
+  top: 10px;
   z-index: 10;
-  margin: 12px 16px 0;           /* détaché des bords de l'écran */
+  box-sizing: border-box;
+  width: calc(100% - 32px);      /* garde 16px de chaque côté sur petit écran */
+  max-width: 760px;              /* moins long : ne s'étire plus sur toute la largeur */
+  margin: 12px auto 0;           /* centré horizontalement */
   display: flex;
   align-items: center;
   justify-content: space-between; /* logo à gauche, déconnexion à droite */
-  padding: 8px 20px;
+  padding: 5px 20px;
   background-color: rgba(255, 255, 255, 0.9);
   border-radius: 20px;
 }
 
 .site-logo img {
   display: block;
-  height: 60px;
+  height: 48px;
   width: auto;
+}
+
+/*------- connexion / inscription : seulement le logo dans le coin ----------*/
+.site-header.site-header--logo {
+  width: auto;
+  max-width: none;
+  margin: 12px 0 0 16px;         /* coin en haut à gauche */
+  align-self: flex-start;        /* ne s'étire pas sur la largeur */
+  padding: 0;
+  background-color: transparent;
+}
+
+.site-header--logo .site-logo img {
+  height: 72px;                  /* logo du coin un peu plus grand */
 }
 
 /*------- navigation : Jouer + Se déconnecter ----------*/
