@@ -1,0 +1,15 @@
+<header class="site-header">
+  <a href="/connexion.html" class="site-logo" aria-label="Retour au menu principal">
+    <img src="/images/logo.png" alt="AvasPocket">
+  </a>
+
+  <!-- .connecte-seulement : retiré par layout.js sur les pages où le joueur n'est pas connecté -->
+  <nav class="site-nav connecte-seulement">
+    <a href="/game/" class="site-jouer">Jouer</a>
+
+    <!-- POST (comme la route /deconnexion du serveur), présenté comme un simple texte -->
+    <form action="/deconnexion" method="POST" class="site-logout">
+      <button type="submit">Se déconnecter</button>
+    </form>
+  </nav>
+</header>

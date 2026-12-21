@@ -1,27 +1,219 @@
+/*------ fonts : Coiny (titre) + Commissioner (reste) --------*/
+@import url('https://fonts.googleapis.com/css2?family=Coiny&family=Commissioner:wght@100..900&display=swap');
+
+
+/*------ palette : rose, bleu, jaune, blanc --------*/
+:root {
+  --rose: #FF0080;
+  --rose-fonce: #C80064;
+  --rose-pale: #FFE3F1;
+  --bleu: #2B8FE0;
+  --bleu-fonce: #17426E;         /* pour le texte, plus lisible */
+  --bleu-pale: #E3F2FF;
+  --jaune: #FFD23F;
+  --jaune-pale: #FFF6D6;
+  --blanc: #FFFFFF;
+}
+
+
 /*------- pour le background de connexion.html ----------*/
 body {
   margin: 0;
   min-height: 100vh;
-  background-image: url("../images/bird_background.png");
+  font-family: "Commissioner", sans-serif;
+  color: var(--bleu-fonce);
+  background-image: url("../images/bird_background02.png");
   background-size: cover;        /* fills the whole screen, may crop the edges */
   background-position: center;
   background-repeat: no-repeat;
-  background-attachment: fixed;  /* image stays put when you scr
+  background-attachment: fixed;  /* image stays put when you scroll */
+}
+
+/* les champs et boutons n'héritent pas de la police par défaut */
+input,
+button {
+  font-family: inherit;
+}
+
 
 /*------- carte blanche arrondie de connexion.html ----------*/
 main {
+  box-sizing: border-box;
+  width: calc(100% - 32px);      /* garde un peu d'air sur petit écran */
   max-width: 480px;
-  margin: 40px auto;             /* centre la carte horizontalement */
-  padding: 24px 32px;
-  background-color: #ffffff;
-  border-radius: 20px;
+  margin: auto;                  /* centre la carte au milieu de l'écran (horizontal + vertical) */
+  padding: 28px 36px 24px;
+  background-color: var(--blanc);
+  border-radius: 28px;
+  border-top: 8px solid var(--jaune);
   box-shadow: 0 4px 16px rgba(255, 0, 208, 0.2);
+  animation: apparition 0.5s ease-out;
 }
 
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/*------- intro ----------*/
+.intro {
+  text-align: center;
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 3px dashed var(--jaune);
+}
 
 /*------- titre principal ----------*/
 .intro h1 {
-  color: #FF0080;
+  font-family: "Coiny", cursive;
+  font-weight: normal;           /* Coiny n'a qu'une graisse, évite le faux gras */
+  font-size: 2.8rem;
+  margin: 0;
+  color: var(--rose);
+  text-shadow: 3px 3px 0 var(--jaune);
   text-align: center;
 }
+
+.intro h3 {
+  margin: 4px 0 14px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--bleu);
+}
+
+.intro p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+
+/*------- formulaire de connexion ----------*/
+.connexion form > div {
+  margin-bottom: 16px;
+}
+
+.connexion label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--bleu-fonce);
+}
+
+.connexion input[type="text"],
+.connexion input[type="password"] {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 11px 16px;
+  font-size: 1rem;
+  color: var(--bleu-fonce);
+  background-color: var(--bleu-pale);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  outline: none;
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+
+.connexion input[type="text"]:focus,
+.connexion input[type="password"]:focus {
+  background-color: var(--blanc);
+  border-color: var(--rose);
+  box-shadow: 0 0 0 4px var(--rose-pale);
+}
+
+/* « Se souvenir de moi » : case et texte sur la même ligne */
+.connexion form > div:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.connexion input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--rose);
+  cursor: pointer;
+}
+
+.connexion input[type="checkbox"] + label {
+  display: inline;
+  margin: 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* bouton « Se connecter » */
+.connexion button[type="submit"] {
+  width: 100%;
+  padding: 13px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--blanc);
+  background-color: var(--rose);
+  border: none;
+  border-radius: 999px;
+  box-shadow: 0 5px 0 var(--rose-fonce);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s, background-color 0.2s;
+}
+
+.connexion button[type="submit"]:hover {
+  background-color: #FF1A8C;
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--rose-fonce);
+}
+
+.connexion button[type="submit"]:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--rose-fonce);
+}
+
+.connexion button[type="submit"]:focus-visible {
+  outline: 3px solid var(--jaune);
+  outline-offset: 3px;
+}
+
+
+/*------- liens sous le formulaire ----------*/
+.connexion > p {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.connexion a {
+  color: var(--bleu);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.connexion a:hover,
+.connexion a:focus-visible {
+  color: var(--rose);
+  text-decoration: underline;
+}
+
+
+/*------- message d'erreur ----------*/
+/* pas de « display » ici : l'attribut hidden doit pouvoir le cacher */
+#erreur {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--rose-fonce);
+  background-color: var(--rose-pale);
+  border-left: 5px solid var(--rose);
+  border-radius: 12px;
+}
+
+
+/* La carte se centre avec ses marges « auto » : le footer ne doit pas
+   prendre une part de l'espace libre, sinon la carte remonte. */
+body .site-footer {
+  margin-top: 0;
 }
