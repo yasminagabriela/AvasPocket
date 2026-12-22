@@ -3,8 +3,16 @@
 
 // Sur ces pages le joueur n'est jamais connecté (le serveur le redirige sinon) :
 // inutile d'afficher le nom, les pièces, « Jouer » et « Se déconnecter » (.connecte-seulement).
+
+
+
+
 const PAGES_DECONNECTE = ["/connexion.html", "/inscription.html"];
 const estConnecte = !PAGES_DECONNECTE.includes(location.pathname);
+
+
+
+
 
 document.querySelectorAll("[data-include]").forEach(async (zone) => {
   const nom = zone.dataset.include;
@@ -19,22 +27,32 @@ document.querySelectorAll("[data-include]").forEach(async (zone) => {
       document.querySelector(".site-header")?.classList.add("site-header--logo");
     } else if (nom === "header") {
       afficherJoueur();
+      // Déconnexion = supprimer la session : DELETE /api/session
+      document.getElementById("bouton-deconnexion")?.addEventListener("click", async () => {
+        await fetch("/api/session", { method: "DELETE" });
+        location.href = "/connexion.html";
+      });
     }
   } catch (e) {
     console.error("Impossible de charger le header ou le footer « " + nom + " »", e);
   }
 });
 
+
+
+
+
+
 // Affiche « Bonjour <nom> · <pièce> <coins> » dans le header.
 async function afficherJoueur() {
   try {
-    const res = await fetch("/api/joueur");
+    const res = await fetch("/api/joueurs/moi");
     if (!res.ok) return; // pas connecté : la zone reste cachée
-    const joueur = await res.json();
+    const joueur = (await res.json()).donnees;  // format de l'API : { donnees: ... }
 
     // textContent (et pas innerHTML) : le nom est affiché tel quel, jamais exécuté comme du HTML.
     document.querySelector(".site-joueur-nom").textContent = joueur.username;
-    document.querySelector(".site-joueur-pieces").textContent = joueur.coins;
+    document.querySelector(".site-joueur-pieces").textContent = joueur.pieces;
     document.querySelector(".site-joueur").hidden = false;
   } catch (e) {
     console.error("Impossible de charger les infos du joueur", e);

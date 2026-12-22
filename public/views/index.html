@@ -18,16 +18,14 @@
 
     <p><a href="/game/">Jouer</a></p>
 
-    <form action="/deconnexion" method="POST">
-      <button type="submit">Se déconnecter</button>
-    </form>
+    <p><a href="/compte.html">Mon compte</a></p>
   </main>
 
   <div data-include="footer"></div>
 
   <script>
     // Demande au serveur les infos du joueur connecté (le cookie de session est envoyé automatiquement).
-    fetch("/api/joueur")
+    fetch("/api/joueurs/moi")
       .then((reponse) => {
         if (!reponse.ok) {
           location.href = "/connexion.html"; // session expirée
@@ -35,10 +33,11 @@
         }
         return reponse.json();
       })
-      .then((joueur) => {
-        if (!joueur) return;
+      .then((json) => {
+        if (!json) return;
+        const joueur = json.donnees;  // format de l'API : { donnees: ... }
         document.getElementById("username").textContent = joueur.username;
-        document.getElementById("coins").textContent = joueur.coins;
+        document.getElementById("coins").textContent = joueur.pieces;
       });
   </script>
 </body>

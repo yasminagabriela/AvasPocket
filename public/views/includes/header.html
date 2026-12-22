@@ -15,9 +15,14 @@
 
     <a href="/game/" class="site-jouer">Jouer</a>
 
-    <!-- POST (comme la route /deconnexion du serveur), présenté comme un simple texte -->
-    <form action="/deconnexion" method="POST" class="site-logout">
-      <button type="submit">Se déconnecter</button>
-    </form>
+    
+
+    <a href="/compte.html" class="site-compte">Mon compte</a>
+
+    <!-- Déconnexion = DELETE /api/session (layout.js s'en occupe), présenté comme un simple texte -->
+    <div class="site-logout">
+      <button type="button" id="bouton-deconnexion">Se déconnecter</button>
+    </div>
+    
   </nav>
 </header>
