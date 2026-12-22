@@ -181,12 +181,25 @@ const ACTIONS_SIMPLES = {
 const GAIN_JOUET = 1;
 const GAIN_JOUET_FAVORI = 2;
 const BONUS_NOURRITURE_FAVORITE = 1;  // la nourriture préférée rend aussi heureux
+// Au-dessus de ce seuil, l'oiseau n'en a pas besoin et refuse
+// (sinon on pourrait cliquer sans arrêt pour gagner des pièces à 4.99 sur 5)
+const SEUIL_PAS_BESOIN = 4.5;
+
+
+
+
+
 
 // L'oiseau a le droit de refuser : on renvoie un refus avec un message,
 // et rien ne change (la nourriture n'est pas utilisée).
 function refus(oiseau, message, extra = {}) {
   return { accepte: false, message, stats: oiseau.stats, consomme: false, ...extra };
 }
+
+
+
+
+
 
 // oiseau : { nom, stats, sante, dort } (déjà à jour)
 // action : { type, nourriture: { hunger_gain, suitability } ou null,
@@ -227,7 +240,7 @@ function appliquerAction(oiseau, action) {
   }
 
   if (action.type === "jouer") {
-    if (stats.happiness >= 5) {
+    if (stats.happiness >= SEUIL_PAS_BESOIN) {
       return refus(oiseau, `${nom} n'a pas envie de jouer pour l'instant.`);
     }
     const gain = action.jouet.is_favorite ? GAIN_JOUET_FAVORI : GAIN_JOUET;
@@ -238,7 +251,7 @@ function appliquerAction(oiseau, action) {
 
   // Boire, bain, caresser
   const regle = ACTIONS_SIMPLES[action.type];
-  if (stats[regle.stat] >= 5) {
+  if (stats[regle.stat] >= SEUIL_PAS_BESOIN) {
     return refus(oiseau, `${nom} n'en a pas besoin pour l'instant.`);
   }
   stats[regle.stat] = borner(stats[regle.stat] + regle.gain);

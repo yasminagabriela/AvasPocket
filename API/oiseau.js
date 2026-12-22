@@ -10,6 +10,7 @@ const express = require("express");
 const pool = require("./Database/db");
 const { requireLogin } = require("./session");
 const { mettreAJour, infos, appliquerAction, ACTIONS } = require("./gamerules");
+const { gagner, lirePieces, GAIN_ACTION } = require("./pieces");
 
 
 const router = express.Router();
@@ -350,6 +351,7 @@ router.post("/api/oiseau/action", requireLogin, async (req, res) => {
         return res.status(400).json({ erreur: "Tu n'as pas cette nourriture." });
       }
       action.nourriture = lignes[0];  // suitability vaut null si l'espèce n'a pas d'avis
+      
     }
 
     if (type === "jouer") {
@@ -388,6 +390,8 @@ router.post("/api/oiseau/action", requireLogin, async (req, res) => {
           [userId, Number(req.body.food_id)]
         );
       }
+            // Récompense : seulement quand l'oiseau accepte (un refus ne rapporte rien)
+      await gagner(conn, userId, GAIN_ACTION);
     }
 
     await conn.commit();
@@ -396,6 +400,8 @@ router.post("/api/oiseau/action", requireLogin, async (req, res) => {
       accepte: resultat.accepte,
       message: resultat.message,
       morsure: Boolean(resultat.morsure),
+      gain: resultat.accepte ? GAIN_ACTION : 0,
+      pieces: await lirePieces(pool, userId),   // le nouveau solde, pour le jeu
       oiseau: await lireOiseauActif(userId),  // relu : l'humeur est recalculée avec les nouvelles stats
     });
   } catch (err) {
