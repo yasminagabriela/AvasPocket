@@ -4,7 +4,7 @@
 // Le paiement passe par modeles/pieces.js (depenser) : jamais de solde négatif.
 const express = require("express");
 const pool = require("../Database/db");
-const { requireLogin } = require("../session");
+const { requireLogin } = require("../outils/session");
 const transaction = require("../Database/transaction");
 const { ok, ErreurApi, verifierChamps } = require("../outils/reponses");
 const { verifierId } = require("../regles/validation");

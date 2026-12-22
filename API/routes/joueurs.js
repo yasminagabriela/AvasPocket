@@ -8,7 +8,7 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const pool = require("../Database/db");
-const { requireLogin, ouvrirSession, fermerSession } = require("../session");
+const { requireLogin, ouvrirSession, fermerSession } = require("../outils/session");
 const { ok, ErreurApi, verifierChamps } = require("../outils/reponses");
 const {
   verifierUsername, verifierEmail, verifierMotDePasse, verifierFuseau,

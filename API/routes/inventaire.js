@@ -3,7 +3,7 @@
 // L'adresse montre le lien : l'inventaire APPARTIENT au joueur.
 const express = require("express");
 const pool = require("../Database/db");
-const { requireLogin } = require("../session");
+const { requireLogin } = require("../outils/session");
 const { ok } = require("../outils/reponses");
 
 const router = express.Router();

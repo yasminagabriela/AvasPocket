@@ -1,6 +1,5 @@
 // Outils de session partagés par les routes.
-const { ErreurApi } = require("./outils/reponses");
-
+const { ErreurApi } = require("./reponses");
 
 
 

@@ -1,7 +1,7 @@
 // La ressource « espèce » (lecture seulement).
 const express = require("express");
 const pool = require("../Database/db");
-const { requireLogin } = require("../session");
+const { requireLogin } = require("../outils/session");
 const { ok } = require("../outils/reponses");
 
 const router = express.Router();
