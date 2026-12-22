@@ -2,7 +2,7 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const pool = require("./Database/db");
-const { ouvrirSession } = require("./session");
+const { ouvrirSession } = require("./outils/session");
 
 const router = express.Router();
 

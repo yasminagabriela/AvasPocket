@@ -1,7 +1,7 @@
 const path = require("path");
 const express = require("express");
 const session = require("express-session");
-const { requireLogin } = require("./API/session");
+const { requireLogin } = require("./API/outils/session");
 
 
 if (!process.env.SESSION_SECRET) {
@@ -53,5 +53,27 @@ app.get(["/connexion.html", "/inscription.html"], (req, res, next) => {
 
 // Pages publiques (connexion, inscription)
 app.use(express.static(VIEWS, { index: false }));
+
+const { ErreurApi } = require("./API/outils/reponses");   // en haut, avec les autres require
+
+// Une adresse /api/... qui n'existe pas → 404 en JSON (après toutes les routes)
+app.use("/api", () => {
+  throw new ErreurApi(404, "Cette adresse n'existe pas.");
+});
+
+// Le gestionnaire d'erreurs : 4 paramètres, c'est comme ça qu'Express le reconnaît
+app.use((err, req, res, next) => {
+  if (err instanceof ErreurApi) {
+    return res.status(err.statut).json({ erreur: { message: err.message, champs: err.champs } });
+  }
+  // JSON mal formé envoyé par le client
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ erreur: { message: "Le JSON envoyé n'est pas valide.", champs: {} } });
+  }
+  // Une erreur imprévue : on la note dans la console, sans montrer les détails au client
+  console.error(err);
+  res.status(500).json({ erreur: { message: "Erreur du serveur, réessaie plus tard.", champs: {} } });
+});
+
 
 app.listen(PORT, () => console.log(`http://localhost:${PORT}`));

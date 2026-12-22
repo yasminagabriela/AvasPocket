@@ -5,7 +5,7 @@
 
 
 
-// ------------ routes pour les oiseaux -----------
+
 // Un soin est une ressource qu'on CRÉE (POST) : « l'oiseau 3 a reçu un bain ».
 const express = require("express");
 const pool = require("../Database/db");
@@ -24,6 +24,9 @@ const router = express.Router();
 
 
 
+
+
+
 // ---------- GET /api/oiseaux/actif ----------
 
 router.get("/api/oiseaux/actif", requireLogin, async (req, res) => {
@@ -35,7 +38,9 @@ router.get("/api/oiseaux/actif", requireLogin, async (req, res) => {
 
 
 
+
 // ---------- POST /api/oiseaux : adopter ----------
+
 
 // Corps : { nom, variation_id }
 // Le genre commence toujours à « unknown » : on le découvre plus tard, chez le vétérinaire.
@@ -203,6 +208,7 @@ router.post("/api/oiseaux/:id/soins", requireLogin, async (req, res) => {
     oiseau: await lireOiseauActif(userId),  // relu : l'humeur est recalculée avec les nouvelles stats
   }, 201);
 });
+
 
 
 

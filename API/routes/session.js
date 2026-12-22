@@ -1,38 +1,59 @@
-// Outils de session partagés par les routes.
+// La ressource « session » : se connecter = créer une session, se déconnecter = la supprimer.
+//   POST   /api/session   → connexion
+//   DELETE /api/session   → déconnexion
+const express = require("express");
+const bcrypt = require("bcryptjs");
+const pool = require("../Database/db");
+const { ouvrirSession, fermerSession } = require("../outils/session");
+const { ok, ErreurApi, verifierChamps } = require("../outils/reponses");
 
-// Middleware : laisse passer seulement un joueur connecté.
-// - Pour l'API (/api/...), on répond en JSON (Godot et fetch() lisent du JSON).
-// - Pour une page, on redirige vers la page de connexion.
-function requireLogin(req, res, next) {
-  if (req.session.userId) {
-    return next();
+const router = express.Router();
+
+
+
+
+
+// ---------- POST /api/session : connexion ----------
+// Corps : { username, password, seSouvenir }
+router.post("/api/session", async (req, res) => {
+  const username = String(req.body.username || "").trim();
+  const password = String(req.body.password || "");
+  const seSouvenir = Boolean(req.body.seSouvenir);
+
+  const champs = {};
+  if (!username) champs.username = "Entre ton nom d'utilisateur.";
+  if (!password) champs.password = "Entre ton mot de passe.";
+  verifierChamps(champs);
+
+  const [lignes] = await pool.query(
+    "SELECT id, username, password_hash FROM users WHERE username = ?",
+    [username]
+  );
+  const user = lignes[0];
+
+  // bcrypt.compare hache le mot de passe reçu et le compare au hachage enregistré.
+  // Même message dans les deux cas : on ne révèle pas si le nom d'utilisateur existe.
+  if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+    throw new ErreurApi(401, "Nom d'utilisateur ou mot de passe incorrect.");
   }
-  if (req.originalUrl.startsWith("/api/")) {
-    return res.status(401).json({ erreur: "Non connecté" });
-  }
-  res.redirect("/connexion.html");
-}
 
-// Connecte le joueur après une inscription ou une connexion réussie.
-// regenerate() crée un NOUVEL identifiant de session : un identifiant
-// volé avant la connexion ne sert donc plus à rien (« session fixation »).
-function ouvrirSession(req, user, seSouvenir) {
-  return new Promise((resolve, reject) => {
-    req.session.regenerate((err) => {
-      if (err) return reject(err);
+  await ouvrirSession(req, user, seSouvenir);
+  ok(res, { username: user.username }, 201);
+});
 
-      req.session.userId = user.id;
-      req.session.username = user.username;
 
-      if (seSouvenir) {
-        req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000; // 30 jours
-      } else {
-        req.session.cookie.expires = false; // cookie effacé à la fermeture du navigateur
-      }
 
-      req.session.save((err) => (err ? reject(err) : resolve()));
-    });
-  });
-}
 
-module.exports = { requireLogin, ouvrirSession };
+
+// ---------- DELETE /api/session : déconnexion ----------
+// DELETE (et pas un simple lien GET) : un autre site ne peut pas déconnecter le joueur avec une image.
+router.delete("/api/session", async (req, res) => {
+  await fermerSession(req, res);
+  ok(res, null);
+});
+
+
+
+
+
+module.exports = router;
