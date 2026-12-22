@@ -3,6 +3,7 @@ const express = require("express");
 const session = require("express-session");
 const { requireLogin } = require("./API/session");
 
+
 if (!process.env.SESSION_SECRET) {
   console.error("SESSION_SECRET manquant : copie .env.example vers .env et remplis-le.");
   process.exit(1);
@@ -36,6 +37,7 @@ app.use(require("./API/connexion"));
 app.use(require("./API/joueur"));
 app.use(require("./API/oiseau"));
 app.use(require("./API/pieces").router);
+app.use(require("./API/boutique"));
 
 // Pages protégées : déclarées AVANT express.static, sinon le fichier serait servi sans vérification.
 app.get(["/", "/index.html"], requireLogin, (req, res) => {
