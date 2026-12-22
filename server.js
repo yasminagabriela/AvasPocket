@@ -4,17 +4,29 @@ const session = require("express-session");
 const { requireLogin } = require("./API/outils/session");
 
 
+
+
+
 if (!process.env.SESSION_SECRET) {
   console.error("SESSION_SECRET manquant : copie .env.example vers .env et remplis-le.");
   process.exit(1);
 }
 
+
+
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 const VIEWS = path.join(__dirname, "public", "views");
 
+
+
+
+
 app.use(express.urlencoded({ extended: false })); // lit les formulaires HTML
 app.use(express.json()); // lit le JSON envoyé par le jeu Godot (req.body)
+
+
 
 // Sessions : le navigateur garde seulement un identifiant dans le cookie « avaspocket.sid »,
 // les données (userId...) restent sur le serveur.
@@ -31,13 +43,22 @@ app.use(
   })
 );
 
-// Routes de l'API
-app.use(require("./API/inscription"));
-app.use(require("./API/connexion"));
-app.use(require("./API/joueur"));
-app.use(require("./API/oiseau"));
-app.use(require("./API/pieces").router);
-app.use(require("./API/routes/boutique"));
+
+
+// -------------- Routes de l'API ---------------
+
+app.use(require("./API/routes/joueurs"));     // POST, GET, PUT, DELETE /api/joueurs(/moi)
+app.use(require("./API/routes/session"));     // POST, DELETE /api/session
+app.use(require("./API/routes/especes"));     // GET /api/especes
+app.use(require("./API/routes/oiseaux"));     // /api/oiseaux...
+app.use(require("./API/routes/inventaire"));  // GET /api/joueurs/moi/inventaire
+app.use(require("./API/routes/articles"));    // GET /api/articles
+app.use(require("./API/routes/achats"));      // POST /api/achats
+
+
+
+
+// ------------------------------------------------------------------------------------------------------
 
 // Pages protégées : déclarées AVANT express.static, sinon le fichier serait servi sans vérification.
 app.get(["/", "/index.html"], requireLogin, (req, res) => {
@@ -45,21 +66,39 @@ app.get(["/", "/index.html"], requireLogin, (req, res) => {
 });
 app.use("/game", requireLogin, express.static(path.join(__dirname, "public", "game")));
 
+
+app.get("/compte.html", requireLogin, (req, res) => {
+  res.sendFile(path.join(VIEWS, "compte.html"));
+});
+app.use("/game", requireLogin, express.static(path.join(__dirname, "public", "game")));
+
+
+
 // Un joueur déjà connecté n'a pas besoin de revoir ces pages.
 app.get(["/connexion.html", "/inscription.html"], (req, res, next) => {
   if (req.session.userId) return res.redirect("/");
   next();
 });
 
+
+
+
+
+// -------------------------------------------------------
 // Pages publiques (connexion, inscription)
 app.use(express.static(VIEWS, { index: false }));
 
 const { ErreurApi } = require("./API/outils/reponses");   // en haut, avec les autres require
 
+
+
 // Une adresse /api/... qui n'existe pas → 404 en JSON (après toutes les routes)
 app.use("/api", () => {
   throw new ErreurApi(404, "Cette adresse n'existe pas.");
 });
+
+
+
 
 // Le gestionnaire d'erreurs : 4 paramètres, c'est comme ça qu'Express le reconnaît
 app.use((err, req, res, next) => {
@@ -74,6 +113,9 @@ app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ erreur: { message: "Erreur du serveur, réessaie plus tard.", champs: {} } });
 });
+
+
+
 
 
 app.listen(PORT, () => console.log(`http://localhost:${PORT}`));
