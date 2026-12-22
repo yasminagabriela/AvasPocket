@@ -10,6 +10,7 @@
   <link rel="icon" type="image/png" href="/images/logo.png">
   <link rel="stylesheet" href="/CSS/layout.css">
   <script src="/JS/layout.js" defer></script>
+    <script src="/JS/api.js"></script>
 </head>
 <body>
   <div data-include="header"></div>
@@ -29,19 +30,21 @@
     <section class="connexion">
     <p id="erreur" role="alert" hidden></p>
 
-    <form action="/connexion" method="POST">
+      <form id="formulaire" novalidate>
       <div>
         <label for="username">Nom d'utilisateur</label>
         <input type="text" id="username" name="username" autocomplete="username" required>
+        <p class="erreur-champ" data-champ="username" hidden></p>
       </div>
 
       <div>
         <label for="password">Mot de passe</label>
         <input type="password" id="password" name="password" autocomplete="current-password" required>
+        <p class="erreur-champ" data-champ="password" hidden></p>
       </div>
 
       <div>
-        <input type="checkbox" id="remember" name="remember">
+        <input type="checkbox" id="remember" name="seSouvenir">
         <label for="remember">Se souvenir de moi</label>
       </div>
 
@@ -57,14 +60,23 @@
   <div data-include="footer"></div>
 
   <script>
-    // Affiche le message d'erreur envoyé par le serveur dans l'URL (?erreur=...).
-    // textContent (et pas innerHTML) : le texte est affiché tel quel, jamais exécuté comme du HTML.
-    const erreur = new URLSearchParams(location.search).get("erreur");
-    if (erreur) {
-      const p = document.getElementById("erreur");
-      p.textContent = erreur;
-      p.hidden = false;
-    }
+    // Connexion = créer une session : POST /api/session (en JSON, avec fetch)
+    const formulaire = document.getElementById("formulaire");
+    const zoneErreur = document.getElementById("erreur");
+
+    formulaire.addEventListener("submit", async (evenement) => {
+      evenement.preventDefault();  // on envoie nous-mêmes, sans recharger la page
+      const bouton = formulaire.querySelector("button");
+      bouton.disabled = true;      // pas de double clic
+
+      const rep = await appelApi("POST", "/api/session", lireFormulaire(formulaire));
+      if (rep.ok) {
+        location.href = "/";       // connecté : vers l'accueil
+      } else {
+        afficherErreurs(formulaire, zoneErreur, rep.erreur);
+        bouton.disabled = false;
+      }
+    });
   </script>
 </body>
 </html>
