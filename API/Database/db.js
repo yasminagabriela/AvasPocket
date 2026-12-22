@@ -1,6 +1,3 @@
-// Pool de connexions MySQL partagé par toutes les routes.
-// Un « pool » garde quelques connexions ouvertes et les réutilise :
-// c'est plus rapide que d'ouvrir une connexion à chaque requête.
 const mysql = require("mysql2/promise");
 
 const pool = mysql.createPool({
