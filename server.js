@@ -37,7 +37,7 @@ app.use(require("./API/connexion"));
 app.use(require("./API/joueur"));
 app.use(require("./API/oiseau"));
 app.use(require("./API/pieces").router);
-app.use(require("./API/boutique"));
+app.use(require("./API/routes/boutique"));
 
 // Pages protégées : déclarées AVANT express.static, sinon le fichier serait servi sans vérification.
 app.get(["/", "/index.html"], requireLogin, (req, res) => {

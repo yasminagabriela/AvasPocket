@@ -3,7 +3,7 @@
 //   POST /api/boutique/acheter  → acheter une nourriture ou un jouet
 // Le paiement passe par pieces.js (depenser) : jamais de solde négatif.
 const express = require("express");
-const pool = require("./Database/db");
+const pool = require("../Database/db");
 const { requireLogin } = require("./session");
 const { depenser, lirePieces } = require("./pieces");
 

@@ -1,6 +1,6 @@
 // GET /api/joueur : les infos du joueur connecté (pour la page d'accueil et le jeu Godot).
 const express = require("express");
-const pool = require("./Database/db");
+const pool = require("../Database/db");
 const { requireLogin } = require("./session");
 
 const router = express.Router();

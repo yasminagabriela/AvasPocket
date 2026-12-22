@@ -7,10 +7,10 @@
 
 
 const express = require("express");
-const pool = require("./Database/db");
-const { requireLogin } = require("./session");
-const { mettreAJour, infos, appliquerAction, ACTIONS } = require("./gamerules");
-const { gagner, lirePieces, GAIN_ACTION } = require("./pieces");
+const pool = require("../Database/db");
+const { requireLogin } = require("../routes/session");
+const { mettreAJour, infos, appliquerAction, ACTIONS } = require("../regles/gamerules");
+const { gagner, lirePieces, GAIN_ACTION } = require("../pieces");
 
 
 const router = express.Router();
