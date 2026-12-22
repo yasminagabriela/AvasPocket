@@ -245,6 +245,14 @@ main {
   border-radius: 12px;
 }
 
+/* Les erreurs renvoyées par l'API, sous chaque champ */
+/* Les erreurs renvoyées par l'API, sous chaque champ */
+.erreur-champ {
+  color: var(--rose-fonce);
+  font-size: 0.9em;
+  font-weight: 600;
+  margin: 4px 0 0;
+}
 
 
 
