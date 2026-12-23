@@ -82,6 +82,11 @@ app.get(["/connexion.html", "/inscription.html"], (req, res, next) => {
 });
 
 
+app.get("/voliere.html", requireLogin, (req, res) => {
+  res.sendFile(path.join(VIEWS, "voliere.html"));
+});
+
+
 
 
 

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AvasPocket — Ma volière</title>
+  <link rel="stylesheet" href="/CSS/style.css">
+
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <link rel="stylesheet" href="/CSS/layout.css">
+  <script src="/JS/layout.js" defer></script>
+  <script src="/JS/api.js"></script>
+
+  <style>
+    /* La volière : une carte par oiseau gradué */
+    .voliere {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+      padding: 0;
+      list-style: none;
+    }
+    .carte-oiseau {
+      padding: 16px;
+      text-align: center;
+      background-color: var(--blanc);
+      border: 3px solid var(--rose-pale);
+      border-radius: 16px;
+    }
+    .carte-oiseau img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+    }
+    .carte-oiseau h2 {
+      margin: 8px 0 4px;
+      font-size: 1.2rem;
+      color: var(--rose-fonce);
+    }
+    .carte-oiseau p {
+      margin: 2px 0;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div data-include="header"></div>
+
+  <main>
+    <section class="intro">
+      <h1>Ma volière</h1>
+      <p>Les oiseaux que tu as élevés jusqu'au bout. Merci d'en avoir pris soin !</p>
+    </section>
+
+    <p id="erreur" role="alert" hidden></p>
+    <p id="vide" hidden>Ta volière est encore vide. Élève ton oiseau jusqu'à l'âge adulte, avec toute son affection !</p>
+
+    <!-- Rempli par le script : une carte par oiseau gradué -->
+    <ul id="voliere" class="voliere"></ul>
+  </main>
+
+  <div data-include="footer"></div>
+
+  <!-- Le modèle d'une carte : copié pour chaque oiseau (jamais de HTML construit avec du texte) -->
+  <template id="modele-carte">
+    <li class="carte-oiseau">
+      <img class="carte-image" alt="">
+      <h2 class="carte-nom"></h2>
+      <p class="carte-espece"></p>
+      <p class="carte-genre"></p>
+      <p class="carte-dates"></p>
+    </li>
+  </template>
+
+  <script>
+    // Les noms en français (les mêmes que dans le jeu)
+    const ESPECES = { lovebird: "Inséparable", budgie: "Perruche", cockatiel: "Calopsitte" };
+    const GENRES = { male: "Mâle", female: "Femelle", unknown: "Genre inconnu" };
+
+    function dateCourte(texte) {
+      return new Date(texte).toLocaleDateString("fr-CA", { day: "numeric", month: "long", year: "numeric" });
+    }
+
+    // GET /api/joueurs/moi/voliere : les oiseaux gradués, du plus ancien au plus récent
+    async function chargerVoliere() {
+      const rep = await appelApi("GET", "/api/joueurs/moi/voliere");
+      if (!rep.ok) {
+        const zone = document.getElementById("erreur");
+        zone.textContent = rep.erreur.message;
+        zone.hidden = false;
+        return;
+      }
+
+      const oiseaux = rep.donnees;
+      if (oiseaux.length === 0) {
+        document.getElementById("vide").hidden = false;
+        return;
+      }
+
+      const liste = document.getElementById("voliere");
+      const modele = document.getElementById("modele-carte");
+      for (const oiseau of oiseaux) {
+        const carte = modele.content.cloneNode(true);
+        const espece = oiseau.espece.toLowerCase();
+
+        // L'icône : /images/oiseaux/lovebird.png, budgie.png, cockatiel.png
+        const image = carte.querySelector(".carte-image");
+        image.src = `/images/oiseaux/${espece}.png`;
+        image.alt = ESPECES[espece] || oiseau.espece;
+        image.addEventListener("error", () => { image.hidden = true; });  // pas encore d'image : on la cache
+
+        // textContent : le nom vient du joueur, il n'est jamais interprété comme du HTML
+        carte.querySelector(".carte-nom").textContent = oiseau.nom;
+        carte.querySelector(".carte-espece").textContent = `${ESPECES[espece] || oiseau.espece} · ${oiseau.variation}`;
+        carte.querySelector(".carte-genre").textContent = GENRES[oiseau.genre] || oiseau.genre;
+        carte.querySelector(".carte-dates").textContent =
+          `Adopté le ${dateCourte(oiseau.ne_le)} · gradué le ${dateCourte(oiseau.gradue_le)}`;
+
+        liste.appendChild(carte);
+      }
+    }
+
+    chargerVoliere();
+  </script>
+</body>
+</html>
