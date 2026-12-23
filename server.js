@@ -54,6 +54,7 @@ app.use(require("./API/routes/oiseaux"));     // /api/oiseaux...
 app.use(require("./API/routes/inventaire"));  // GET /api/joueurs/moi/inventaire
 app.use(require("./API/routes/articles"));    // GET /api/articles
 app.use(require("./API/routes/achats"));      // POST /api/achats
+app.use(require("./API/routes/voliere"));     // /api/joueurs/moi/voliere (graduation, historique)
 
 
 
