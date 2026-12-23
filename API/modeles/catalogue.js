@@ -20,7 +20,15 @@ async function lireCatalogue(db, userId) {
     [userId]
   );
   for (const jouet of jouets) jouet.possede = Boolean(jouet.possede);
-  return { pieces: await lirePieces(db, userId), nourriture, jouets };
+  const [soins] = await db.query(
+    `SELECT m.id, m.name AS nom, m.price AS prix, m.cure_hours AS duree_heures,
+            COALESCE(i.quantity, 0) AS quantite
+     FROM medicines m
+     LEFT JOIN user_medicine_inventory i ON i.medicine_id = m.id AND i.user_id = ?
+     ORDER BY m.price, m.id`,
+    [userId]
+  );
+  return { pieces: await lirePieces(db, userId), nourriture, jouets, soins };
 }
 
 module.exports = { lireCatalogue };
