@@ -135,12 +135,22 @@ router.post("/api/oiseaux/:id/soins", requireLogin, async (req, res) => {
     // Verrouille le joueur : deux clics rapides sont traités l'un après l'autre
     await conn.query("SELECT id FROM users WHERE id = ? FOR UPDATE", [userId]);
 
-    // L'oiseau à jour (le temps qui a passé est appliqué AVANT le soin).
-    // Il doit appartenir au joueur ET être celui de l'adresse.
-    const oiseau = await lireOiseauActif(userId, conn);
-    if (!oiseau || oiseau.id !== oiseauId) {
-      throw new ErreurApi(404, "Cet oiseau n'existe pas ou n'est pas à toi.");
+    // Autorisation : on ne soigne que SON oiseau.
+    //   404 = cet oiseau n'existe pas
+    //   403 = il existe, mais il appartient à quelqu'un d'autre
+    const [trouves] = await conn.query("SELECT user_id, status FROM birds WHERE id = ?", [oiseauId]);
+    if (trouves.length === 0) {
+      throw new ErreurApi(404, "Cet oiseau n'existe pas.");
     }
+    if (trouves[0].user_id !== userId) {
+      throw new ErreurApi(403, "Cet oiseau n'est pas à toi.");
+    }
+    if (trouves[0].status !== "active") {
+      throw new ErreurApi(409, "Cet oiseau vit maintenant à la volière.");
+    }
+
+    // L'oiseau à jour (le temps qui a passé est appliqué AVANT le soin)
+    const oiseau = await lireOiseauActif(userId, conn);
 
     const action = { type, nourriture: null, jouet: null };
 
