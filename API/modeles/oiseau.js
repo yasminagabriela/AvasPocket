@@ -80,7 +80,7 @@ async function lireOiseauActif(userId, db = pool) {
   // 3. Ce qui se calcule sans être enregistré : âge, étape, humeur, sommeil
   const calcule = infos({ ...oiseau, created_at: ligne.created_at }, maintenant, ligne.timezone);
 
-  return {
+  const resultat = {
     id: ligne.id,
     nom: ligne.name,
     genre: ligne.gender,
@@ -94,6 +94,11 @@ async function lireOiseauActif(userId, db = pool) {
     humeur: calcule.humeur,
     dort: calcule.dort,
   };
+
+    // Peut-il aller à la volière ? (le jeu affiche le bouton, ou ce qui manque)
+  const manque = conditionsGraduation(resultat);
+  resultat.graduation = { possible: manque.length === 0, manque };
+  return resultat;
 }
 
 module.exports = { lireOiseauActif };

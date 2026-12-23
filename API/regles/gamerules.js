@@ -263,4 +263,33 @@ function appliquerAction(oiseau, action) {
   return { accepte: true, message: messages[action.type], stats, consomme: false };
 }
 
+
+
+
+// ---------- Graduation (la fin de la partie) ----------
+
+// Un oiseau gradue à la volière quand il a l'âge maximum, toute l'affection
+// et qu'il est en santé. Retourne la liste de ce qui manque ([] = il peut graduer).
+function conditionsGraduation(oiseau) {
+  const manque = [];
+  if (!oiseau.age_max) {
+    manque.push(`Il doit avoir ${AGE_MAX_JOURS} jours.`);
+  }
+  if (oiseau.stats.affection < 5) {
+    manque.push("Son affection doit être au maximum (5/5).");
+  }
+  if (oiseau.sante !== "healthy") {
+    manque.push("Il doit être en santé.");
+  }
+  return manque;
+}
+
+module.exports = {
+  mettreAJour, infos, estNuit, appliquerAction, conditionsGraduation,
+  ACTIONS: ["boire", "bain", "caresser", "manger", "jouer"],
+};
+
+
+
+
 module.exports = { mettreAJour, infos, estNuit, appliquerAction, ACTIONS: ["boire", "bain", "caresser", "manger", "jouer"] };
