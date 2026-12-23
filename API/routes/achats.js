@@ -1,5 +1,5 @@
 // Les achats : acheter = CRÉER un achat.
-//   POST /api/achats   corps : { type: "nourriture", id: 4 }  ou  { type: "jouet", id: 1 }
+//   POST /api/achats   corps : { type: "nourriture", id: 4 }, { type: "jouet", id: 1 } ou { type: "soin", id: 1 }
 // Réponse : { message, article, catalogue } (le solde et l'inventaire à jour)
 // Le paiement passe par modeles/pieces.js (depenser) : jamais de solde négatif.
 const express = require("express");
@@ -11,15 +11,18 @@ const { verifierId } = require("../regles/validation");
 const { depenser } = require("../modeles/pieces");
 const { lireCatalogue } = require("../modeles/catalogue");
 
+
+
+
+
 const router = express.Router();
 
 
 
 
 
-
-// --------- POST api/achats ----------
-
+// Le type d'article → sa table. Les noms de tables viennent de NOTRE code (pas du client).
+const TABLES = { nourriture: "foods", jouet: "toys", soin: "medicines" };
 
 router.post("/api/achats", requireLogin, async (req, res) => {
   const userId = req.session.userId;
@@ -27,7 +30,7 @@ router.post("/api/achats", requireLogin, async (req, res) => {
   const id = Number(req.body.id);
 
   const champs = {};
-  if (!["nourriture", "jouet"].includes(type)) champs.type = "Le type doit être nourriture ou jouet.";
+  if (!Object.keys(TABLES).includes(type)) champs.type = "Le type doit être nourriture, jouet ou soin.";
   const e = verifierId(id); if (e) champs.id = e;
   verifierChamps(champs);
 
@@ -37,7 +40,7 @@ router.post("/api/achats", requireLogin, async (req, res) => {
 
     // Le prix vient de la base, jamais du client.
     // Le nom de la table vient de NOTRE code (pas du client) : pas d'injection possible.
-    const table = type === "nourriture" ? "foods" : "toys";
+    const table = TABLES[type];
     const [articles] = await conn.query(`SELECT id, name, price FROM ${table} WHERE id = ?`, [id]);
     if (articles.length === 0) {
       throw new ErreurApi(404, "Cet article n'existe pas.");
@@ -67,6 +70,13 @@ router.post("/api/achats", requireLogin, async (req, res) => {
          ON DUPLICATE KEY UPDATE quantity = quantity + 1`,
         [userId, id]
       );
+    } else if (type === "soin") {
+      // Un médicament se garde dans l'inventaire jusqu'à ce qu'on en ait besoin
+      await conn.query(
+        `INSERT INTO user_medicine_inventory (user_id, medicine_id, quantity) VALUES (?, ?, 1)
+         ON DUPLICATE KEY UPDATE quantity = quantity + 1`,
+        [userId, id]
+      );
     } else {
       await conn.query("INSERT INTO user_toys (user_id, toy_id) VALUES (?, ?)", [userId, id]);
     }
@@ -79,14 +89,5 @@ router.post("/api/achats", requireLogin, async (req, res) => {
     catalogue: await lireCatalogue(pool, userId),
   }, 201);
 });
-
-
-
-
-
-
-
-
-
 
 module.exports = router;

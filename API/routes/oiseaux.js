@@ -2,10 +2,7 @@
 //   GET  /api/oiseaux/actif        → l'oiseau actif du joueur (null s'il n'en a pas)
 //   POST /api/oiseaux              → adopter un oiseau
 //   POST /api/oiseaux/:id/soins    → donner un soin (boire, bain, caresser, manger, jouer)
-
-
-
-
+//
 // Un soin est une ressource qu'on CRÉE (POST) : « l'oiseau 3 a reçu un bain ».
 const express = require("express");
 const pool = require("../Database/db");
@@ -25,8 +22,6 @@ const router = express.Router();
 
 
 
-
-
 // ---------- GET /api/oiseaux/actif ----------
 
 router.get("/api/oiseaux/actif", requireLogin, async (req, res) => {
@@ -39,8 +34,8 @@ router.get("/api/oiseaux/actif", requireLogin, async (req, res) => {
 
 
 
-// ---------- POST /api/oiseaux : adopter ----------
 
+// ---------- POST /api/oiseaux : adopter ----------
 
 // Corps : { nom, variation_id }
 // Le genre commence toujours à « unknown » : on le découvre plus tard, chez le vétérinaire.
@@ -114,11 +109,14 @@ router.post("/api/oiseaux", requireLogin, async (req, res) => {
 
 
 
+
 // ---------- POST /api/oiseaux/:id/soins : donner un soin ----------
+
 
 // Corps : { type: "boire" }
 //         { type: "manger", food_id: 1 }
 //         { type: "jouer", toy_id: 3 }
+//         { type: "soigner", medicine_id: 1 }
 // Un refus de l'oiseau n'est pas une erreur : 201 avec accepte = false.
 router.post("/api/oiseaux/:id/soins", requireLogin, async (req, res) => {
   const userId = req.session.userId;
@@ -129,6 +127,7 @@ router.post("/api/oiseaux/:id/soins", requireLogin, async (req, res) => {
   if (!ACTIONS.includes(type)) champs.type = "Soin inconnu.";
   if (type === "manger") { const e = verifierId(Number(req.body.food_id)); if (e) champs.food_id = e; }
   if (type === "jouer") { const e = verifierId(Number(req.body.toy_id)); if (e) champs.toy_id = e; }
+  if (type === "soigner") { const e = verifierId(Number(req.body.medicine_id)); if (e) champs.medicine_id = e; }
   verifierChamps(champs);
 
   const resultat = await transaction(async (conn) => {
@@ -152,7 +151,7 @@ router.post("/api/oiseaux/:id/soins", requireLogin, async (req, res) => {
     // L'oiseau à jour (le temps qui a passé est appliqué AVANT le soin)
     const oiseau = await lireOiseauActif(userId, conn);
 
-    const action = { type, nourriture: null, jouet: null };
+    const action = { type, nourriture: null, jouet: null, medicament: null };
 
     if (type === "manger") {
       const foodId = Number(req.body.food_id);
@@ -191,6 +190,20 @@ router.post("/api/oiseaux/:id/soins", requireLogin, async (req, res) => {
       action.jouet = { is_favorite: Boolean(liste[0].is_favorite) };
     }
 
+    if (type === "soigner") {
+      const [lignes] = await conn.query(
+        `SELECT m.cure_hours
+         FROM user_medicine_inventory i
+         JOIN medicines m ON m.id = i.medicine_id
+         WHERE i.user_id = ? AND i.medicine_id = ? AND i.quantity > 0`,
+        [userId, Number(req.body.medicine_id)]
+      );
+      if (lignes.length === 0) {
+        throw new ErreurApi(400, "Certains champs ne sont pas valides.", { medicine_id: "Tu n'as pas ce médicament." });
+      }
+      action.medicament = lignes[0];
+    }
+
     // Les règles décident (regles/gamerules.js)
     const r = appliquerAction(oiseau, action);
 
@@ -199,10 +212,24 @@ router.post("/api/oiseaux/:id/soins", requireLogin, async (req, res) => {
         "UPDATE birds SET hunger = ?, thirst = ?, happiness = ?, tidiness = ? WHERE id = ?",
         [r.stats.hunger, r.stats.thirst, r.stats.happiness, r.stats.tidiness, oiseau.id]
       );
-      if (r.consomme) {
+      // Le médicament change la santé : l'oiseau est « en convalescence » jusqu'à recovery_ends_at
+      if (r.sante) {
+        await conn.query(
+          "UPDATE birds SET health_status = ?, recovery_ends_at = ? WHERE id = ?",
+          [r.sante, r.recovery_ends_at, oiseau.id]
+        );
+      }
+      // Ce qui a été utilisé quitte l'inventaire
+      if (r.consomme && type === "manger") {
         await conn.query(
           "UPDATE user_food_inventory SET quantity = quantity - 1 WHERE user_id = ? AND food_id = ? AND quantity > 0",
           [userId, Number(req.body.food_id)]
+        );
+      }
+      if (r.consomme && type === "soigner") {
+        await conn.query(
+          "UPDATE user_medicine_inventory SET quantity = quantity - 1 WHERE user_id = ? AND medicine_id = ? AND quantity > 0",
+          [userId, Number(req.body.medicine_id)]
         );
       }
       // Récompense : seulement quand l'oiseau accepte (un refus ne rapporte rien)
@@ -218,9 +245,6 @@ router.post("/api/oiseaux/:id/soins", requireLogin, async (req, res) => {
     oiseau: await lireOiseauActif(userId),  // relu : l'humeur est recalculée avec les nouvelles stats
   }, 201);
 });
-
-
-
 
 
 

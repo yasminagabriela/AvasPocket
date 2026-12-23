@@ -1,5 +1,5 @@
 // L'inventaire du joueur (ce qu'il possède).
-//   GET /api/joueurs/moi/inventaire → { nourriture: [...], jouets: [...] }
+//   GET /api/joueurs/moi/inventaire → { nourriture: [...], jouets: [...], soins: [...] }
 // L'adresse montre le lien : l'inventaire APPARTIENT au joueur.
 const express = require("express");
 const pool = require("../Database/db");
@@ -12,7 +12,6 @@ const router = express.Router();
 
 
 
-//   GET /api/joueurs/moi/inventaire 
 
 router.get("/api/joueurs/moi/inventaire", requireLogin, async (req, res) => {
   const [nourriture] = await pool.query(
@@ -31,10 +30,15 @@ router.get("/api/joueurs/moi/inventaire", requireLogin, async (req, res) => {
      ORDER BY t.id`,
     [req.session.userId]
   );
-  ok(res, { nourriture, jouets });
+  const [soins] = await pool.query(
+    `SELECT m.id, m.name AS nom, m.cure_hours AS duree_heures, i.quantity AS quantite
+     FROM user_medicine_inventory i
+     JOIN medicines m ON m.id = i.medicine_id
+     WHERE i.user_id = ? AND i.quantity > 0
+     ORDER BY m.id`,
+    [req.session.userId]
+  );
+  ok(res, { nourriture, jouets, soins });
 });
-
-
-
 
 module.exports = router;
