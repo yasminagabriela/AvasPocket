@@ -2,6 +2,10 @@
 // Aucun SQL ici : on reçoit un oiseau, on renvoie l'oiseau mis à jour.
 // On peut donc tester ces règles avec de fausses dates (voir regles.test.js).
 
+
+
+
+
 // ---------- Réglages (à ajuster) ----------
 
 // 1 = temps réel. 60 = une minute réelle vaut une heure de jeu (pratique pour la démo).
@@ -30,6 +34,13 @@ const PAS_MINUTES = 15;  // on avance dans le temps par tranches de 15 minutes d
 
 const STATS_QUI_BAISSENT = ["hunger", "thirst", "happiness", "tidiness"];
 const STATS_VITALES = ["hunger", "thirst", "happiness"];  // à 0 trop longtemps → malade
+
+
+
+
+
+
+
 
 
 // ---------- Petits outils ----------
@@ -67,6 +78,11 @@ function borner(valeur) {
 function arrondir(valeur) {
   return Math.round(valeur * 100) / 100;  // 2 décimales, comme dans la base
 }
+
+
+
+
+
 
 
 // ---------- 1. Mettre l'oiseau à jour ----------
@@ -144,6 +160,10 @@ function mettreAJour(oiseau, maintenant, fuseau) {
 }
 
 
+
+
+
+
 // ---------- 2. Ce qu'on calcule sans l'enregistrer ----------
 
 // Âge, étape de vie, humeur, sommeil : toujours recalculés, jamais stockés
@@ -170,6 +190,10 @@ function infos(oiseau, maintenant, fuseau) {
   };
 }
 
+
+
+
+
 // ---------- 3. Les actions du joueur ----------
 
 // Ce que chaque action simple fait gagner
@@ -185,29 +209,41 @@ const BONUS_NOURRITURE_FAVORITE = 1;  // la nourriture préférée rend aussi he
 // (sinon on pourrait cliquer sans arrêt pour gagner des pièces à 4.99 sur 5)
 const SEUIL_PAS_BESOIN = 4.5;
 
-
-
-
-
-
 // L'oiseau a le droit de refuser : on renvoie un refus avec un message,
 // et rien ne change (la nourriture n'est pas utilisée).
 function refus(oiseau, message, extra = {}) {
   return { accepte: false, message, stats: oiseau.stats, consomme: false, ...extra };
 }
 
-
-
-
-
-
 // oiseau : { nom, stats, sante, dort } (déjà à jour)
 // action : { type, nourriture: { hunger_gain, suitability } ou null,
-//                  jouet: { is_favorite } ou null }
-// Retourne { accepte, message, stats, consomme, morsure? }
-function appliquerAction(oiseau, action) {
+//                  jouet: { is_favorite } ou null,
+//                  medicament: { cure_hours } ou null }
+// Retourne { accepte, message, stats, consomme, morsure?, sante?, recovery_ends_at? }
+function appliquerAction(oiseau, action, maintenant = new Date()) {
   const nom = oiseau.nom;
   const stats = { ...oiseau.stats };
+
+  // Soigner : permis même la nuit (on peut donner un médicament à un oiseau qui dort)
+  if (action.type === "soigner") {
+    if (oiseau.sante === "healthy") {
+      return refus(oiseau, `${nom} n'est pas malade : garde le médicament pour plus tard.`);
+    }
+    if (oiseau.sante === "recovering") {
+      return refus(oiseau, `${nom} a déjà pris son médicament. Laisse-le se reposer.`);
+    }
+    const heures = action.medicament.cure_hours;
+    // Les heures de guérison sont des heures de JEU : on les convertit en temps réel
+    const finGuerison = new Date(maintenant.getTime() + (heures * 60 / VITESSE_TEMPS) * 60000);
+    return {
+      accepte: true,
+      message: `${nom} a pris son médicament. Il ira mieux dans ${heures} heures.`,
+      stats,
+      consomme: true,
+      sante: "recovering",
+      recovery_ends_at: finGuerison,
+    };
+  }
 
   if (oiseau.dort) {
     return refus(oiseau, `${nom} dort. Reviens demain matin !`);
@@ -227,7 +263,7 @@ function appliquerAction(oiseau, action) {
     if (action.nourriture.suitability === "bad") {
       return refus(oiseau, `${nom} refuse de manger ça : ce n'est pas bon pour sa santé.`);
     }
-    if (stats.hunger >= 5) {
+    if (stats.hunger >= SEUIL_PAS_BESOIN) {
       return refus(oiseau, `${nom} n'a plus faim.`);
     }
     stats.hunger = borner(stats.hunger + action.nourriture.hunger_gain);
@@ -288,9 +324,7 @@ function conditionsGraduation(oiseau) {
 
 
 
-
-
 module.exports = {
   mettreAJour, infos, estNuit, appliquerAction, conditionsGraduation,
-  ACTIONS: ["boire", "bain", "caresser", "manger", "jouer"],
+  ACTIONS: ["boire", "bain", "caresser", "manger", "jouer", "soigner"],
 };
