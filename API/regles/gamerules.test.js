@@ -1,7 +1,7 @@
 // Tests des règles du jeu. Lancer avec : npm test
 const test = require("node:test");
 const assert = require("node:assert");
-const { mettreAJour, infos, estNuit } = require("./gamerules");
+const { mettreAJour, infos, estNuit, conditionsGraduation } = require("./gamerules");
 
 const FUSEAU = "UTC";  // en UTC, l'heure locale = l'heure écrite dans la date
 
@@ -65,4 +65,23 @@ test("malade : une morsure si on le caresse", () => {
   oiseau.sante = "sick";
   const r = appliquerAction(oiseau, { type: "caresser" });
   assert.strictEqual(r.morsure, true);
+});
+
+
+
+
+function oiseauAdulte() {
+  return { etape: "adulte", sante: "healthy", stats: { hunger: 5, thirst: 5, affection: 5, happiness: 5, tidiness: 5 } };
+}
+
+test("graduation : possible quand il est adulte, avec toute l'affection et en santé", () => {
+  assert.deepStrictEqual(conditionsGraduation(oiseauAdulte()), []);
+});
+
+test("graduation : chaque condition manquante est nommée", () => {
+  const oiseau = oiseauAdulte();
+  oiseau.etape = "juvenile";
+  oiseau.stats.affection = 4.5;
+  oiseau.sante = "sick";
+  assert.strictEqual(conditionsGraduation(oiseau).length, 3);
 });

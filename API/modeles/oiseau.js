@@ -1,7 +1,7 @@
 // L'oiseau actif d'un joueur : lecture + mise à jour avec le temps écoulé.
 // Utilisé par plusieurs routeurs (oiseaux, soins...), donc dans son propre fichier.
 const pool = require("../Database/db");
-const { mettreAJour, infos } = require("../regles/gamerules");
+const { mettreAJour, infos, conditionsGraduation } = require("../regles/gamerules");
 
 // Lit l'oiseau actif d'un joueur, le met à jour avec le temps écoulé,
 // enregistre ses nouvelles stats et le met en forme pour le jeu.
