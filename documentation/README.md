@@ -1,4 +1,4 @@
-# 🐦 AvasPocket
+# AvasPocket
 
 > Jeu web de compagnon virtuel où tu adoptes un oiseau et prends soin de lui en temps réel.
 
@@ -10,141 +10,176 @@ Auteure : Yasmina Gabriela Cabrera
 ## Table des matières
 
 - [Concept](#concept)
-- [Les oiseaux](#les-oiseaux)
-- [Besoins](#besoins)
-- [Interactions](#interactions)
-- [Événements et comportements](#événements-et-comportements)
-- [Déroulement du jeu](#déroulement-du-jeu)
-- [Gestion du temps](#gestion-du-temps)
+- [Comment on joue](#comment-on-joue)
 - [Technologies](#technologies)
 - [Installation](#installation)
+- [Réglages pour tester](#réglages-pour-tester)
+- [Les écrans](#les-écrans)
 - [Structure du projet](#structure-du-projet)
+- [Documentation](#documentation)
 
 ---
 
 ## Concept
 
-Le joueur choisit un oiseau et doit s'en occuper : le nourrir, lui donner de l'eau, le garder propre et lui donner de l'affection. Le temps passe même quand le joueur n'est pas connecté. Si l'oiseau est négligé, son humeur et sa santé se détériorent. Avec assez d'affection, le joueur débloque la fin et peut accueillir son oiseau dans sa volière.
+Le joueur adopte un oiseau et doit s'en occuper : le nourrir, lui donner de l'eau, le garder propre et le rendre heureux. Le temps passe même quand le joueur n'est pas connecté : si l'oiseau est négligé, son humeur baisse et il peut tomber malade.
+
+L'oiseau a **le droit de refuser** : il ne mange pas ce qui est mauvais pour lui, refuse ce dont il n'a pas besoin, et mord si on le caresse quand il est malade. Le joueur doit l'observer pour découvrir ses nourritures et son jouet préférés.
+
+Quand l'oiseau devient adulte, qu'il a toute son affection et qu'il est en santé, il **gradue** et rejoint la **volière** du joueur. La première graduation débloque une nouvelle espèce : la perruche.
 
 ---
 
-## Les oiseaux
+## Comment on joue
 
-### Attributs
+### Les oiseaux
 
-| Attribut    | Description                                    |
-|-------------|------------------------------------------------|
-| Nom         | Choisi par le joueur                           |
-| Âge         | Augmente avec le temps de jeu                  |
-| Espèce      | `lovebird`, `budgie` (perruche) ou `cockatiel` |
-| Variation   | Couleur ou motif du plumage                    |
-| Statut      | État actuel (ex. content, affamé, malade, endormi) |
+| Espèce | Disponible | Particularité |
+|---|---|---|
+| Inséparable (*Lovebird*) | Dès le départ | Très sociable : a besoin de beaucoup d'attention |
+| Calopsitte (*Cockatiel*) | Dès le départ | Plus grosse : mange plus et se salit plus vite |
+| Perruche (*Budgie*) | Après la première graduation | L'oiseau de référence |
 
-### Espèces
+### Les besoins (de 0 à 5)
 
-Au départ, une seule espèce est disponible. Les autres se débloquent au fil de la progression.
+| Besoin | Comment le remplir |
+|---|---|
+| Faim | Manger (une nourriture de l'inventaire) |
+| Soif | Boire (l'eau est gratuite) |
+| Bonheur | Jouer, caresser, manger sa nourriture préférée |
+| Propreté | Prendre un bain |
+| Affection | Jamais directement : elle monte quand l'oiseau est bien soigné jour après jour |
 
----
+### Le temps
 
-## Besoins
+- Le jeu avance en **temps réel** : les besoins baissent même quand le joueur est déconnecté. Le serveur calcule le temps écoulé à chaque visite.
+- Le cycle jour/nuit suit l'heure du joueur (son fuseau horaire) : **de 21 h à 7 h, l'oiseau dort** et ses besoins baissent moins vite.
+- Un oiseau devient adulte après **20 jours** de jeu.
+- Si un besoin vital reste à 0 trop longtemps, l'oiseau **tombe malade**. Il faut lui donner un médicament pour qu'il guérisse.
 
-Chaque besoin est une jauge qui diminue avec le temps.
+### Les pièces et la boutique de Milo
 
-| Besoin     | Comment le remplir                    |
-|------------|---------------------------------------|
-| Bonheur    | Jouer, flatter, décorer la cage       |
-| Faim       | Donner de la nourriture               |
-| Soif       | Changer l'eau                         |
-| Propreté   | Laver la cage, laisser l'oiseau se baigner |
-| Affection  | Flatter, donner sa nourriture préférée |
-
----
-
-## Interactions
-
-Le joueur peut :
-
-- **Flatter** son oiseau sur la tête
-- **Nourrir** son oiseau (sa nourriture préférée donne un bonus)
-- **Changer l'eau**
-- **Laver la cage**
-- **Décorer la cage**
-
----
-
-## Événements et comportements
-
-### Conséquences quand les besoins sont bas
-
-| Besoin bas        | Conséquences |
-|-------------------|--------------|
-| **Bonheur**       | Mord → aucune interaction possible<br>Mauvaise humeur → perd des points d'affection<br>Perd ses plumes |
-| **Faim / Soif**   | Mord → aucune interaction possible<br>Mauvaise humeur → perd des points d'affection<br>Peut tomber malade |
-| **Propreté**      | Aura visible (sent mauvais)<br>Peut tomber malade |
-
-### Comportements spontanés
-
-L'oiseau peut, de lui-même :
-
-- Prendre un bain
-- Lancer sa nourriture et jouer avec
-- Jouer avec ses jouets
-- Demander de l'attention : il gazouille, bat des ailes et s'approche du joueur
-
----
-
-## Déroulement du jeu
-
-1. **Adoption** : le joueur reçoit un oiseau dont il choisit l'espèce parmi celles débloquées.
-2. **Soins** : le joueur prend soin de son oiseau au quotidien.
-3. **Fin** : après avoir atteint un certain niveau d'affection, le joueur débloque la fin :
-   - l'oiseau rejoint sa **volière** ;
-   - il s'ajoute à la **liste des oiseaux connus** ;
-   - la **prochaine espèce** se débloque.
-
----
-
-## Gestion du temps
-
-- Le jeu avance en **temps réel** : même si le joueur ne touche pas à l'écran ou se déconnecte, les jauges continuent de baisser.
-- Le cycle jour/nuit suit l'heure réelle : **la nuit, l'oiseau dort**.
-- L'âge de l'oiseau n'est pas réaliste : **un oiseau dure environ 1 mois** de jeu.
+- Chaque joueur commence avec **50 pièces**. Chaque soin accepté par l'oiseau rapporte **+2 pièces**, et une graduation **+100**.
+- Chez **Milo**, on achète de la nourriture, des jouets (gardés pour toujours) et des médicaments.
 
 ---
 
 ## Technologies
 
-- HTML
-- Node.js + Express
-- Base de données : _à compléter_
+| Partie | Technologie |
+|---|---|
+| Serveur et API REST | Node.js, Express 5, express-session, bcryptjs |
+| Base de données | MySQL / MariaDB (XAMPP), avec mysql2 |
+| Site web | HTML, CSS, JavaScript |
+| Jeu | Godot 4.7 (GDScript), exporté pour le web |
+| Tests | `node:test` (les règles du jeu) |
 
 ---
 
 ## Installation
 
-```bash
-# 1. Cloner le projet
-git clone <url-du-depot>
-cd AvasPocket_Game
+### Prérequis
 
-# 2. Installer les dépendances
-npm install
+- **Node.js 20.6 ou plus récent** (pour l'option `--env-file`)
+- **XAMPP** (ou un autre serveur MySQL / MariaDB)
 
-# 3. Lancer le serveur
-node server.js
-```
+### Étapes
 
-Ouvrir ensuite <http://localhost:3000/connexion.html>.
+1. **Récupérer le projet et installer les dépendances**
+
+   ```bash
+   git clone https://github.com/yasminagabriela/avaspocket.git
+   cd avaspocket
+   npm install
+   ```
+
+2. **Créer la base de données.** Démarrer **MySQL** dans XAMPP, puis importer **dans cet ordre** (phpMyAdmin, onglet *Importer*) :
+   1. `API/Database/schema.sql` : crée la base `avaspocket` et ses tables ;
+   2. `API/Database/donnees.sql` : ajoute les données de départ (espèces, jouets, nourriture, médicament).
+
+   Ou en ligne de commande :
+
+   ```bash
+   mysql -u root < API/Database/schema.sql
+   mysql -u root < API/Database/donnees.sql
+   ```
+
+   ⚠️ `schema.sql` efface la base `avaspocket` si elle existe déjà.
+
+3. **Créer le fichier `.env`.** Copier `.env.example` vers `.env`, puis remplir `SESSION_SECRET` avec une longue chaîne au hasard :
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+
+   Avec XAMPP par défaut (`root` sans mot de passe), les autres valeurs peuvent rester telles quelles.
+
+4. **Lancer le serveur**
+
+   ```bash
+   npm start
+   ```
+
+5. Ouvrir <http://localhost:3000>, **créer un compte**, puis cliquer sur **Jouer**.
+
+### Commandes
+
+| Commande | Rôle |
+|---|---|
+| `npm start` | Lance le serveur |
+| `npm run dev` | Lance le serveur et le redémarre à chaque modification |
+| `npm test` | Lance les tests des règles du jeu |
+
+---
+
+## Réglages pour tester
+
+Dans le fichier `.env` (redémarrer le serveur après un changement) :
+
+| Réglage | Effet |
+|---|---|
+| `VITESSE_TEMPS=60` | 1 minute réelle = 1 heure de jeu : les besoins baissent assez vite pour le voir (1 = temps réel) |
+| `NUIT=off` | Jamais de nuit : on peut jouer le soir pendant les tests |
+
+---
+
+## Les écrans
+
+| Écran | Adresse |
+|---|---|
+| Connexion | `/connexion.html` |
+| Inscription | `/inscription.html` |
+| Accueil | `/` |
+| Mon compte (modifier, supprimer son compte) | `/compte.html` |
+| Ma volière (les oiseaux gradués) | `/voliere.html` |
+| Le jeu : adoption, oiseau, boutique de Milo | `/game/` |
+| Page introuvable | toute autre adresse |
 
 ---
 
 ## Structure du projet
 
 ```
-AvasPocket_Game/
-├── API/            # Routes de l'API (connexion, index)
-├── Database/       # Connexion et initialisation de la base de données
-├── views/          # Pages HTML (connexion, inscription, index)
-├── server.js       # Point d'entrée du serveur Express
+avaspocket/
+├── API/
+│   ├── routes/        # Un routeur par ressource (joueurs, session, oiseaux, achats, volière...)
+│   ├── modeles/       # Accès aux données partagé (oiseau, pièces, catalogue)
+│   ├── regles/        # Règles du jeu et validation (sans SQL), avec leurs tests
+│   ├── outils/        # Format des réponses, session
+│   └── Database/      # Connexion, transactions, schema.sql, donnees.sql
+├── public/
+│   ├── views/         # Site web : pages HTML, CSS, JavaScript (api.js), images
+│   └── game/          # Le jeu Godot exporté pour le web
+├── documentation/     # README.md, DECLARATION.md
+├── Conception.md      # Le document de conception (règles, API, base de données)
+├── server.js          # Point d'entrée du serveur Express
+├── .env.example       # Modèle du fichier .env (le vrai .env n'est pas dans le dépôt)
 └── package.json
 ```
+
+---
+
+## Documentation
+
+- **[Conception.md](../Conception.md)** : toutes les règles du jeu, les routes de l'API, la base de données, et comment chaque exigence du projet s'applique au jeu.
+- **[DECLARATION.md](DECLARATION.md)** : la déclaration d'utilisation de l'IA.
