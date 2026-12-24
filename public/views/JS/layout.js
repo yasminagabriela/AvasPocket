@@ -29,7 +29,7 @@ document.querySelectorAll("[data-include]").forEach(async (zone) => {
       afficherJoueur();
       // Déconnexion = supprimer la session : DELETE /api/session
       document.getElementById("bouton-deconnexion")?.addEventListener("click", async () => {
-        await fetch("/api/session", { method: "DELETE" });
+        await appelApi("DELETE", "/api/session");
         location.href = "/connexion.html";
       });
     }
@@ -46,9 +46,10 @@ document.querySelectorAll("[data-include]").forEach(async (zone) => {
 // Affiche « Bonjour <nom> · <pièce> <coins> » dans le header.
 async function afficherJoueur() {
   try {
-    const res = await fetch("/api/joueurs/moi");
-    if (!res.ok) return; // pas connecté : la zone reste cachée
-    const joueur = (await res.json()).donnees;  // format de l'API : { donnees: ... }
+    const rep = await appelApi("GET", "/api/joueurs/moi");  // api.js
+    if (!rep.ok) return; // pas connecté : la zone reste cachée
+    const joueur = rep.donnees;
+
 
     // textContent (et pas innerHTML) : le nom est affiché tel quel, jamais exécuté comme du HTML.
     document.querySelector(".site-joueur-nom").textContent = joueur.username;
