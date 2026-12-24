@@ -183,3 +183,18 @@ avaspocket/
 
 - **[Conception.md](../Conception.md)** : toutes les règles du jeu, les routes de l'API, la base de données, et comment chaque exigence du projet s'applique au jeu.
 - **[DECLARATION.md](DECLARATION.md)** : la déclaration d'utilisation de l'IA.
+
+
+
+
+## Fonctionnalités clés
+
+- **Comptes joueurs** : inscription, connexion, modification et suppression de son compte (page *Mon compte*).
+- **Adoption** d'un oiseau parmi les espèces disponibles (inséparable, calopsitte ; la perruche se débloque).
+- **Soins en temps réel** : nourrir, abreuver, baigner, caresser, faire jouer. Les besoins baissent même quand le joueur est déconnecté, et le serveur calcule le temps écoulé.
+- **L'oiseau a le droit de refuser** : ce dont il n'a pas besoin, ce qui est mauvais pour lui, et il mord si on le caresse quand il est malade. Le joueur découvre ses nourritures et son jouet préférés en essayant.
+- **Jour et nuit** selon le fuseau horaire du joueur : la nuit, l'oiseau dort.
+- **Affection, maladie et médicaments** : un oiseau bien soigné s'attache ; un oiseau négligé tombe malade et doit être soigné.
+- **Pièces et boutique de Milo** : chaque soin accepté rapporte des pièces, qu'on dépense en nourriture, jouets et médicaments.
+- **Graduation et volière** : un oiseau adulte, en santé et plein d'affection rejoint la volière, débloque la perruche, et reste dans l'historique du joueur.
+- **API REST** : un routeur par ressource, des réponses JSON au format constant, la validation de chaque champ, et des règles d'autorisation (on ne soigne que son propre oiseau).
