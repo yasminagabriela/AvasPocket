@@ -26,21 +26,22 @@ test("aucun temps écoulé : rien ne change", () => {
   assert.strictEqual(o.stats.hunger, 5);
 });
 
-test("4 h de jour : chaque stat perd 1 point", () => {
-  const o = mettreAJour(nouvelOiseau("2026-12-18T10:00:00Z"), new Date("2026-12-18T14:00:00Z"), FUSEAU);
+test("2 h 24 de jour : chaque stat perd 1 point", () => {
+  const o = mettreAJour(nouvelOiseau("2026-12-18T10:00:00Z"), new Date("2026-12-18T12:24:00Z"), FUSEAU);
   assert.strictEqual(o.stats.hunger, 4);
   assert.strictEqual(o.stats.thirst, 4);
 });
 
 test("la nuit, les stats baissent deux fois moins vite", () => {
-  const o = mettreAJour(nouvelOiseau("2026-12-18T22:00:00Z"), new Date("2026-12-19T02:00:00Z"), FUSEAU);
-  assert.strictEqual(o.stats.hunger, 4.5);
+  // 4 h 48 de nuit = le double de 2 h 24 : l'oiseau perd seulement 1 point
+  const o = mettreAJour(nouvelOiseau("2026-12-18T22:00:00Z"), new Date("2026-12-19T02:48:00Z"), FUSEAU);
+  assert.strictEqual(o.stats.hunger, 4);
 });
 
 test("une espèce gourmande a faim plus vite", () => {
   const oiseau = nouvelOiseau("2026-12-18T10:00:00Z");
   oiseau.besoins.hunger = 1.25;  // ex. perruche anglaise
-  const o = mettreAJour(oiseau, new Date("2026-12-18T14:00:00Z"), FUSEAU);
+  const o = mettreAJour(oiseau, new Date("2026-12-18T12:24:00Z"), FUSEAU);
   assert.strictEqual(o.stats.hunger, 3.75);
 });
 
@@ -69,7 +70,7 @@ test("le médicament fait effet : guéri, stats remontées à 2", () => {
   oiseau.recovery_ends_at = new Date("2026-12-18T09:00:00Z");
   const o = mettreAJour(oiseau, new Date("2026-12-18T09:30:00Z"), FUSEAU);
   assert.strictEqual(o.sante, "healthy");
-  assert.strictEqual(o.stats.hunger, 1.88);  // remonté à 2, puis 30 min de baisse (2 - 0.125)
+  assert.strictEqual(o.stats.hunger, 1.79);  // remonté à 2, puis 30 min de baisse (2 - 30/144)
 });
 
 test("âge et étape de vie", () => {

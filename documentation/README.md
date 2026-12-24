@@ -88,7 +88,7 @@ Quand l'oiseau devient adulte, qu'il a toute son affection et qu'il est en sant�
 1. **Récupérer le projet et installer les dépendances**
 
    ```bash
-   git clone https://github.com/yasminagabriela/avaspocket.git
+   git clone https://github.com/yasminagabriela/AvasPocket
    cd avaspocket
    npm install
    ```
@@ -170,7 +170,7 @@ avaspocket/
 ├── public/
 │   ├── views/         # Site web : pages HTML, CSS, JavaScript (api.js), images
 │   └── game/          # Le jeu Godot exporté pour le web
-├── documentation/     # README.md, DECLARATION.md
+├── documentation/     # README.md, Conception.md, DECLARATION.md
 ├── Conception.md      # Le document de conception (règles, API, base de données)
 ├── server.js          # Point d'entrée du serveur Express
 ├── .env.example       # Modèle du fichier .env (le vrai .env n'est pas dans le dépôt)

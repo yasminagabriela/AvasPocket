@@ -11,7 +11,7 @@
 // 1 = temps réel. 60 = une minute réelle vaut une heure de jeu (pratique pour la démo).
 const VITESSE_TEMPS = Number(process.env.VITESSE_TEMPS) || 1;
 
-const MINUTES_PAR_POINT = 240;   // une stat perd 1 point toutes les 4 h de jeu (besoin normal)
+const MINUTES_PAR_POINT = 144;   // une stat perd 1 point toutes les 4 h de jeu (besoin normal)
 const FACTEUR_NUIT = 0.5;        // la nuit, les stats baissent deux fois moins vite
 const NUIT_DEBUT = 21;           // 21 h
 const NUIT_FIN = 7;              // 7 h
