@@ -94,6 +94,12 @@ app.get("/voliere.html", requireLogin, (req, res) => {
 // Pages publiques (connexion, inscription)
 app.use(express.static(VIEWS, { index: false }));
 
+
+// Page introuvable : aucune route ni aucun fichier n'a répondu.
+app.use((req, res) => {
+  res.status(404).sendFile(path.join(VIEWS, "404.html"));
+});
+
 const { ErreurApi } = require("./API/outils/reponses");   // en haut, avec les autres require
 
 
