@@ -156,22 +156,23 @@ Aucun minuteur ne tourne sur le serveur. Chaque fois qu'on demande l'oiseau (`li
 ### Réglages *(à ajuster)*
 | Réglage | Valeur |
 |---|---|
-| Baisse d'une stat | 1 point toutes les **4 h de jeu** × besoin final (≈ 20 h de plein à 0) |
+| Baisse d'une stat | 1 point toutes les 1 point toutes les 2 h 24 de jeu (de plein à 0 en 12 h)
 | Nuit | **21 h à 7 h**, heure du joueur : stats **deux fois moins vite**, l'oiseau dort |
-| Affection | **+1 par jour de jeu** si toutes les autres stats ≥ 4 ; **−1 par 12 h** si une stat ≤ 1 |
+| Affection | **+1 par jour de jeu** si toutes les autres stats ≥ 3 ; **−1 par 12 h** si une stat ≤ 1 |
 | Maladie | une stat vitale (faim, soif, bonheur) à 0 pendant **12 h de jeu** |
 | Âge maximum | **30 jours de jeu** |
 | Étapes de vie | 0–2 j oisillon, 3–9 bébé, 10–19 juvénile, 20–30 adulte |
 
 ### Réglages du `.env` (tests et démo)
 - `VITESSE_TEMPS=60` : 1 minute réelle = 1 heure de jeu (1 = temps réel).
+- `VITESSE_TEMPS=1` : temps réel.
 - `NUIT=off` : jamais de nuit (pour tester le soir). **À enlever pour le vrai jeu et la démo.**
 - Changer le `.env` demande de **redémarrer le serveur** à la main.
 
 ### Jour et nuit
 - La nuit : **aucune action** sur l'oiseau, sauf lui donner son médicament ; fond de nuit, dessin « dort ».
 - La **boutique** reste ouverte la nuit. Le médicament continue d'agir pendant le sommeil.
-
+s
 ### Affection
 - Commence à **0** (un nouvel oiseau est timide). Le joueur ne la monte jamais directement : elle reflète la qualité des soins dans le temps.
 

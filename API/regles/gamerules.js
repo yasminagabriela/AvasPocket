@@ -113,7 +113,7 @@ function mettreAJour(oiseau, maintenant, fuseau) {
 
     // L'affection suit la qualité des soins
     const autres = STATS_QUI_BAISSENT.map((stat) => o.stats[stat]);
-    if (autres.every((v) => v >= 4)) {
+    if (autres.every((v) => v >= SEUIL_BIEN_SOIGNE)) {
       o.stats.affection = borner(o.stats.affection + minutes / AFFECTION_GAIN_MINUTES / o.besoins.affection);
     } else if (autres.some((v) => v <= 1)) {
       o.stats.affection = borner(o.stats.affection - (minutes / AFFECTION_PERTE_MINUTES) * o.besoins.affection);
@@ -207,7 +207,7 @@ const GAIN_JOUET_FAVORI = 2;
 const BONUS_NOURRITURE_FAVORITE = 1;  // la nourriture préférée rend aussi heureux
 // Au-dessus de ce seuil, l'oiseau n'en a pas besoin et refuse
 // (sinon on pourrait cliquer sans arrêt pour gagner des pièces à 4.99 sur 5)
-const SEUIL_PAS_BESOIN = 4.5;
+const SEUIL_BIEN_SOIGNE = 3;              // l'affection monte si toutes les autres stats sont à 3 ou plus
 
 // L'oiseau a le droit de refuser : on renvoie un refus avec un message,
 // et rien ne change (la nourriture n'est pas utilisée).

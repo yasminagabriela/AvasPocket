@@ -63,6 +63,14 @@ test("bien soigné : l'affection monte", () => {
   assert.ok(o.stats.affection > 0);
 });
 
+test("à 3 ou plus partout, l'affection monte quand même", () => {
+  const oiseau = nouvelOiseau("2026-12-18T08:00:00Z");
+  oiseau.stats = { hunger: 3.5, thirst: 3.5, affection: 0, happiness: 3.5, tidiness: 3.5 };
+  // 1 h plus tard, les stats sont autour de 3.1 : encore au-dessus du seuil de 3
+  const o = mettreAJour(oiseau, new Date("2026-12-18T09:00:00Z"), FUSEAU);
+  assert.ok(o.stats.affection > 0);
+});
+
 test("le médicament fait effet : guéri, stats remontées à 2", () => {
   const oiseau = nouvelOiseau("2026-12-18T08:00:00Z");
   oiseau.stats = { hunger: 0, thirst: 0, affection: 1, happiness: 0, tidiness: 0 };
