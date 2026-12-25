@@ -208,6 +208,9 @@ const BONUS_NOURRITURE_FAVORITE = 1;  // la nourriture préférée rend aussi he
 // Au-dessus de ce seuil, l'oiseau n'en a pas besoin et refuse
 // (sinon on pourrait cliquer sans arrêt pour gagner des pièces à 4.99 sur 5)
 const SEUIL_BIEN_SOIGNE = 3;              // l'affection monte si toutes les autres stats sont à 3 ou plus
+// Au-dessus de ce seuil, l'oiseau n'en a pas besoin et refuse
+// (sinon on pourrait cliquer sans arrêt pour gagner des pièces à 4.99 sur 5)
+const SEUIL_PAS_BESOIN = 4.5;
 
 // L'oiseau a le droit de refuser : on renvoie un refus avec un message,
 // et rien ne change (la nourriture n'est pas utilisée).
